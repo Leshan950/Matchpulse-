@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matchpulse — Synthetic Indices Digit Analytics</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #131a26;
+      --card-alt: #1a2333;
+      --border: #263248;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #ffffff;
+    }
+
+    .brand span {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+
+    .dot.live { background: var(--green); }
+    .dot.error { background: var(--red); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+    }
+
+    .card-title {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .market-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    select {
+      flex: 1;
+      min-width: 200px;
+      background: var(--card-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .price-box {
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      text-align: right;
+      min-width: 130px;
+    }
+
+    .price-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .price-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .price-val .last-digit {
+      color: var(--accent);
+      background: rgba(59, 130, 246, 0.16);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .predict-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 15px;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .predict-btn:hover { background: var(--accent-hover); }
+    .predict-btn:disabled {
+      background: #334155;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .estimate-panel {
+      margin-top: 12px;
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: none;
+    }
+
+    .estimate-panel.visible { display: block; }
+
+    .estimate-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .est-digit-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .est-digit {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      width: 54px;
+      height: 54px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .est-meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .est-meta strong { color: var(--text); }
+
+    .pending-tag {
+      font-size: 0.76rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--amber);
+      font-weight: 600;
+    }
+
+    .pending-tag.matched {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--green);
+    }
+
+    .pending-tag.missed {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--red);
+    }
+
+    .digits-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .digit-cell {
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .digit-cell.top-est {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    .d-num {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .d-pct {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 2px 0;
+    }
+
+    .bar-bg {
+      width: 100%;
+      height: 5px;
+      background: #0b0f17;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+
+    .tape {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .tape-item {
+      min-width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .tape-item:first-child {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stat-box {
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .stat-lbl {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .history-log {
+      max-height: 170px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .log-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      background: var(--card-alt);
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .disclaimer {
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-align: center;
+      padding: 6px 10px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>MATCHPULSE</h1>
+        <span>Synthetic Indices Digit Analytics</span>
+      </div>
+      <div class="status-badge">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Connecting...</span>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="card-title">1. Live Market Stream</div>
+      <div class="market-row">
+        <select id="marketSelect">
+          <option value="1HZ10V">Volatility 10 (1s) Index</option>
+          <option value="1HZ15V">Volatility 15 (1s) Index</option>
+          <option value="R_25">Volatility 25 Index</option>
+          <option value="R_50">Volatility 50 Index</option>
+          <option value="R_75">Volatility 75 Index</option>
+          <option value="R_100" selected>Volatility 100 Index</option>
+        </select>
+        <div class="price-box">
+          <div class="price-label">Latest Quote (<span id="tickCount">0</span> ticks)</div>
+          <div class="price-val" id="latestPrice">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">2. Statistical Digit Estimator</div>
+      <button class="predict-btn" id="predictBtn" disabled>PREDICT NEXT DIGIT</button>
+
+      <div class="estimate-panel" id="estimatePanel">
+        <div class="estimate-header">
+          <div class="est-digit-box">
+            <div class="est-digit" id="estDigit">-</div>
+            <div class="est-meta">
+              <div>Estimated Next Digit: <strong id="estDigitLabel">-</strong></div>
+              <div>Historical Freq: <strong id="estFreq">-</strong> | Model Est: <strong id="estProb">-</strong></div>
+              <div>Uncertainty (SE): <strong id="estUncert">-</strong></div>
+            </div>
+          </div>
+          <span class="pending-tag" id="estStatus">Waiting for next tick...</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">3. Digit Frequency Distribution (0–9)</div>
+      <div class="digits-grid" id="digitsGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">4. Recent Last Digits (Newest First)</div>
+      <div class="tape" id="digitTape"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">5. Historical Estimate Performance</div>
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-val" id="totalEst">0</div>
+          <div class="stat-lbl">Evaluated</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="totalHits">0</div>
+          <div class="stat-lbl">Exact Matches</div>
+        </div>
+        <div class="stat-box">
