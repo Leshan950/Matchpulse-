@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Matchpulse — Synthetic Indices Digit Analytics</title>
+  <title>Matchpulse - Synthetic Indices Digit Analytics</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -184,6 +184,8 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .est-digit-box {
@@ -382,7 +384,7 @@
         </select>
         <div class="price-box">
           <div class="price-label">Latest Quote (<span id="tickCount">0</span> ticks)</div>
-          <div class="price-val" id="latestPrice">—</div>
+          <div class="price-val" id="latestPrice">-</div>
         </div>
       </div>
     </div>
@@ -407,7 +409,7 @@
     </div>
 
     <div class="card">
-      <div class="card-title">3. Digit Frequency Distribution (0–9)</div>
+      <div class="card-title">3. Digit Frequency Distribution (0-9)</div>
       <div class="digits-grid" id="digitsGrid"></div>
     </div>
 
@@ -428,3 +430,338 @@
           <div class="stat-lbl">Exact Matches</div>
         </div>
         <div class="stat-box">
+          <div class="stat-val" id="hitRate">0.0%</div>
+          <div class="stat-lbl">Actual Hit Rate</div>
+        </div>
+      </div>
+      <div class="history-log" id="historyLog"></div>
+    </div>
+
+    <div class="disclaimer">
+      Educational analysis and demo testing only. Synthetic indices use cryptographically secure random number generation; past digit frequencies do not guarantee future outcomes. No real-money trades are executed.
+    </div>
+  </div>
+
+  <script>
+    const APP_ID = 1089;
+    const WS_URL = "wss://https://derivws.com" + APP_ID;
+    const MAX_HISTORY = 250;
+
+    let ws = null;
+    let currentSymbol = document.getElementById("marketSelect").value;
+    let pipSize = 2;
+    let digitHistory = [];
+    let pendingEstimate = null;
+    let evaluatedLog = [];
+
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const marketSelect = document.getElementById("marketSelect");
+    const latestPriceEl = document.getElementById("latestPrice");
+    const tickCountEl = document.getElementById("tickCount");
+    const predictBtn = document.getElementById("predictBtn");
+    const estimatePanel = document.getElementById("estimatePanel");
+    const estDigitEl = document.getElementById("estDigit");
+    const estDigitLabel = document.getElementById("estDigitLabel");
+    const estFreqEl = document.getElementById("estFreq");
+    const estProbEl = document.getElementById("estProb");
+    const estUncertEl = document.getElementById("estUncert");
+    const estStatusEl = document.getElementById("estStatus");
+    const digitsGrid = document.getElementById("digitsGrid");
+    const digitTape = document.getElementById("digitTape");
+    const totalEstEl = document.getElementById("totalEst");
+    const totalHitsEl = document.getElementById("totalHits");
+    const hitRateEl = document.getElementById("hitRate");
+    const historyLogEl = document.getElementById("historyLog");
+
+    function initGrid() {
+      digitsGrid.innerHTML = "";
+      for (let d = 0; d <= 9; d++) {
+        const cell = document.createElement("div");
+        cell.className = "digit-cell";
+        cell.id = "cell-" + d;
+        cell.innerHTML =
+          '<div class="d-num">' + d + '</div>' +
+          '<div class="d-pct" id="pct-' + d + '">0.0%</div>' +
+          '<div class="bar-bg"><div class="bar-fill" id="bar-' + d + '"></div></div>';
+        digitsGrid.appendChild(cell);
+      }
+    }
+
+    function setStatus(state, text) {
+      statusDot.className = "dot " + state;
+      statusText.textContent = text;
+    }
+
+    function connectWebSocket(symbol) {
+      if (ws) {
+        ws.onclose = null;
+        ws.close();
+      }
+
+      digitHistory = [];
+      pendingEstimate = null;
+      estimatePanel.classList.remove("visible");
+      predictBtn.disabled = true;
+      latestPriceEl.textContent = "-";
+      tickCountEl.textContent = "0";
+      renderStats();
+      setStatus("", "Connecting...");
+
+      ws = new WebSocket(WS_URL);
+
+      ws.onopen = function () {
+        setStatus("live", "Live Feed");
+        ws.send(JSON.stringify({
+          ticks_history: symbol,
+          adjust_start_time: 1,
+          count: 100,
+          end: "latest",
+          start: 1,
+          style: "ticks",
+          subscribe: 1
+        }));
+      };
+
+      ws.onmessage = function (event) {
+        const data = JSON.parse(event.data);
+
+        if (data.error) {
+          setStatus("error", data.error.message || "Stream Error");
+          return;
+        }
+
+        if (data.history && data.history.prices) {
+          pipSize = data.pip_size || inferPipSize(data.history.prices);
+          digitHistory = data.history.prices.map(function (p) {
+            return extractLastDigit(p, pipSize);
+          });
+          const lastRaw = data.history.prices[data.history.prices.length - 1];
+          updatePriceDisplay(lastRaw, pipSize);
+          predictBtn.disabled = digitHistory.length < 10;
+          renderStats();
+        }
+
+        if (data.tick) {
+          if (typeof data.tick.pip_size === "number") {
+            pipSize = data.tick.pip_size;
+          }
+          const quote = data.tick.quote;
+          const lastDigit = extractLastDigit(quote, pipSize);
+
+          if (pendingEstimate && !pendingEstimate.resolved) {
+            resolvePendingEstimate(lastDigit);
+          }
+
+          digitHistory.push(lastDigit);
+          if (digitHistory.length > MAX_HISTORY) {
+            digitHistory.shift();
+          }
+
+          updatePriceDisplay(quote, pipSize);
+          predictBtn.disabled = digitHistory.length < 10;
+          renderStats();
+        }
+      };
+
+      ws.onerror = function () {
+        setStatus("error", "Connection Error");
+      };
+
+      ws.onclose = function () {
+        setStatus("error", "Disconnected");
+      };
+    }
+
+    function inferPipSize(prices) {
+      let maxDec = 2;
+      for (let i = 0; i < prices.length; i++) {
+        const parts = String(prices[i]).split(".");
+        if (parts[1] && parts[1].length > maxDec) {
+          maxDec = parts[1].length;
+        }
+      }
+      return maxDec;
+    }
+
+    function extractLastDigit(price, decimals) {
+      const formatted = Number(price).toFixed(decimals);
+      return parseInt(formatted.charAt(formatted.length - 1), 10);
+    }
+
+    function updatePriceDisplay(price, decimals) {
+      const formatted = Number(price).toFixed(decimals);
+      const prefix = formatted.slice(0, -1);
+      const last = formatted.slice(-1);
+      latestPriceEl.innerHTML = prefix + '<span class="last-digit">' + last + '</span>';
+      tickCountEl.textContent = digitHistory.length;
+    }
+
+    function computeStatisticalEstimates() {
+      const n = digitHistory.length;
+      const counts = Array(10).fill(0);
+      for (let i = 0; i < digitHistory.length; i++) {
+        counts[digitHistory[i]]++;
+      }
+
+      const recentWindow = digitHistory.slice(-25);
+      const recentCounts = Array(10).fill(0);
+      for (let i = 0; i < recentWindow.length; i++) {
+        recentCounts[recentWindow[i]]++;
+      }
+
+      const estimates = [];
+      let sumProb = 0;
+
+      for (let d = 0; d <= 9; d++) {
+        const histFreq = n > 0 ? counts[d] / n : 0.1;
+        const smoothedHist = (counts[d] + 1) / (n + 10);
+        const recentRate = recentWindow.length > 0 ? recentCounts[d] / recentWindow.length : 0.1;
+        const blendedProb = (0.7 * smoothedHist) + (0.3 * recentRate);
+        const stdError = n > 0 ? Math.sqrt((histFreq * (1 - histFreq)) / n) : 0.095;
+
+        sumProb += blendedProb;
+        estimates.push({
+          digit: d,
+          count: counts[d],
+          histFreq: histFreq,
+          blendedProb: blendedProb,
+          stdError: stdError
+        });
+      }
+
+      for (let i = 0; i < estimates.length; i++) {
+        estimates[i].blendedProb = estimates[i].blendedProb / sumProb;
+      }
+
+      return estimates;
+    }
+
+    function renderStats() {
+      const n = digitHistory.length;
+      const estimates = computeStatisticalEstimates();
+
+      let maxProb = -1;
+      let bestDigit = 0;
+      for (let i = 0; i < estimates.length; i++) {
+        if (estimates[i].blendedProb > maxProb) {
+          maxProb = estimates[i].blendedProb;
+          bestDigit = estimates[i].digit;
+        }
+      }
+
+      for (let i = 0; i < estimates.length; i++) {
+        const e = estimates[i];
+        const pct = (e.histFreq * 100).toFixed(1);
+        document.getElementById("pct-" + e.digit).textContent = pct + "%";
+        const barWidth = Math.min(100, (e.histFreq * 100) * 3.5);
+        document.getElementById("bar-" + e.digit).style.width = barWidth + "%";
+
+        const cell = document.getElementById("cell-" + e.digit);
+        if (n >= 10 && e.digit === bestDigit) {
+          cell.classList.add("top-est");
+        } else {
+          cell.classList.remove("top-est");
+        }
+      }
+
+      digitTape.innerHTML = "";
+      const recent = digitHistory.slice(-20).reverse();
+      for (let i = 0; i < recent.length; i++) {
+        const el = document.createElement("div");
+        el.className = "tape-item";
+        el.textContent = recent[i];
+        digitTape.appendChild(el);
+      }
+    }
+
+    predictBtn.addEventListener("click", function () {
+      if (digitHistory.length < 10) return;
+
+      const estimates = computeStatisticalEstimates();
+      let best = estimates[0];
+      for (let i = 0; i < estimates.length; i++) {
+        if (estimates[i].blendedProb > best.blendedProb) {
+          best = estimates[i];
+        }
+      }
+
+      pendingEstimate = {
+        symbol: currentSymbol,
+        predicted: best.digit,
+        histFreqPct: (best.histFreq * 100).toFixed(1),
+        estProbPct: (best.blendedProb * 100).toFixed(1),
+        uncertaintyPct: (best.stdError * 100).toFixed(1),
+        resolved: false,
+        timestamp: new Date().toLocaleTimeString()
+      };
+
+      estDigitEl.textContent = best.digit;
+      estDigitLabel.textContent = best.digit;
+      estFreqEl.textContent = pendingEstimate.histFreqPct + "%";
+      estProbEl.textContent = pendingEstimate.estProbPct + "%";
+      estUncertEl.textContent = "+/-" + pendingEstimate.uncertaintyPct + "%";
+
+      estStatusEl.className = "pending-tag";
+      estStatusEl.textContent = "Waiting for next tick...";
+      estimatePanel.classList.add("visible");
+    });
+
+    function resolvePendingEstimate(actualDigit) {
+      pendingEstimate.resolved = true;
+      const isMatch = pendingEstimate.predicted === actualDigit;
+
+      if (isMatch) {
+        estStatusEl.className = "pending-tag matched";
+        estStatusEl.textContent = "Actual: " + actualDigit + " (Match)";
+      } else {
+        estStatusEl.className = "pending-tag missed";
+        estStatusEl.textContent = "Actual: " + actualDigit + " (Miss)";
+      }
+
+      evaluatedLog.unshift({
+        time: pendingEstimate.timestamp,
+        symbol: pendingEstimate.symbol,
+        predicted: pendingEstimate.predicted,
+        actual: actualDigit,
+        isMatch: isMatch
+      });
+
+      updatePerformanceUI();
+    }
+
+    function updatePerformanceUI() {
+      const total = evaluatedLog.length;
+      const hits = evaluatedLog.filter(function (item) { return item.isMatch; }).length;
+      const rate = total > 0 ? ((hits / total) * 100).toFixed(1) : "0.0";
+
+      totalEstEl.textContent = total;
+      totalHitsEl.textContent = hits;
+      hitRateEl.textContent = rate + "%";
+
+      historyLogEl.innerHTML = "";
+      const slice = evaluatedLog.slice(0, 30);
+      for (let i = 0; i < slice.length; i++) {
+        const entry = slice[i];
+        const row = document.createElement("div");
+        row.className = "log-row";
+        const color = entry.isMatch ? "var(--green)" : "var(--red)";
+        const label = entry.isMatch ? "MATCH" : "MISS";
+        row.innerHTML =
+          '<span>' + entry.time + ' - ' + entry.symbol + '</span>' +
+          '<span>Est: <strong>' + entry.predicted + '</strong> | Actual: <strong>' + entry.actual + '</strong></span>' +
+          '<span style="color:' + color + ';font-weight:700;">' + label + '</span>';
+        historyLogEl.appendChild(row);
+      }
+    }
+
+    marketSelect.addEventListener("change", function (e) {
+      currentSymbol = e.target.value;
+      connectWebSocket(currentSymbol);
+    });
+
+    initGrid();
+    connectWebSocket(currentSymbol);
+  </script>
+</body>
+</html>
