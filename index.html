@@ -3,377 +3,412 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Matchpulse – Deriv Digit Analytics</title>
+<title>Matchpulse - Deriv Digit Analytics</title>
+<script>
+  document.write('<scr' + 'ipt src="https://cdn.jsdelivr' + '.net/npm/@supabase/supabase-js@2"></scr' + 'ipt>');
+</script>
 <style>
   :root {
-    --bg: #0b0f14;
-    --surface: #141a22;
-    --surface2: #1c2430;
-    --border: #2a3544;
-    --text: #e8eef6;
-    --muted: #8b9bb0;
+    --bg: #080d16;
+    --surface: #111824;
+    --surface2: #182232;
+    --border: #263347;
+    --text: #eef4fc;
+    --muted: #8b9cb3;
     --accent: #3b82f6;
-    --accent-dim: #2563eb;
+    --cyan: #38bdf8;
     --green: #22c55e;
     --red: #ef4444;
-    --yellow: #eab308;
-    --digit-hl: #f59e0b;
+    --amber: #f59e0b;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: var(--bg);
     color: var(--text);
     min-height: 100vh;
     line-height: 1.45;
-    -webkit-font-smoothing: antialiased;
   }
-  .app {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 12px 14px 40px;
-  }
+  .app { max-width: 740px; margin: 0 auto; padding: 14px 14px 44px; }
   header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 18px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
   }
-  .logo {
-    font-size: 1.35rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+  .logo { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+  .logo span { color: var(--cyan); }
+  .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 600;
+    padding: 5px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border);
   }
-  .logo span { color: var(--accent); }
-  .status {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 0.8rem;
-    font-weight: 500;
-    padding: 5px 10px;
-    border-radius: 999px;
-    background: var(--surface);
-    border: 1px solid var(--border);
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+  .badge.live .dot { background: var(--green); }
+  .badge.off .dot { background: var(--red); }
+  .btn-sm {
+    background: var(--surface2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 10px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
   }
-  .status-dot {
-    width: 8px; height: 8px;
-    border-radius: 50%;
-    background: var(--muted);
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px; margin-bottom: 14px;
   }
-  .status.connecting .status-dot { background: var(--yellow); animation: pulse 1.2s infinite; }
-  .status.live .status-dot { background: var(--green); }
-  .status.disconnected .status-dot { background: var(--red); }
-  @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.35; }
+  .title-sm {
+    font-size: 0.76rem; color: var(--muted); text-transform: uppercase;
+    letter-spacing: 0.06em; font-weight: 700; margin-bottom: 10px;
   }
-  .controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 16px;
+  input, select {
+    width: 100%; background: var(--surface2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px;
+    font-size: 0.95rem; outline: none; margin-bottom: 10px;
   }
-  select {
-    flex: 1 1 180px;
-    background: var(--surface);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 12px;
-    font-size: 0.95rem;
-    outline: none;
-    cursor: pointer;
+  input:focus, select:focus { border-color: var(--accent); }
+  .btn-primary {
+    width: 100%; background: linear-gradient(135deg, var(--accent), #2563eb);
+    color: #fff; border: none; border-radius: 11px; padding: 13px 16px;
+    font-size: 0.98rem; font-weight: 700; cursor: pointer;
   }
-  select:focus { border-color: var(--accent); }
-  .quote-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 16px 18px;
-    margin-bottom: 14px;
-    text-align: center;
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+  .tab {
+    flex: 1; padding: 9px; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--surface2); color: var(--muted); font-weight: 700; cursor: pointer;
   }
-  .quote-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
-  .quote-value {
-    font-size: 2.1rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
+  .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .msg { font-size: 0.84rem; margin-top: 10px; padding: 9px 11px; border-radius: 8px; display: none; }
+  .msg.err { display: block; background: rgba(239,68,68,0.14); color: #fca5a5; }
+  .msg.ok { display: block; background: rgba(34,197,94,0.14); color: #86efac; }
+  .hidden { display: none !important; }
+  .quote-val { font-size: 2.1rem; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
+  .quote-val .hl { color: var(--amber); }
+  .meta-center { text-align: center; font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+  .pred-box {
+    margin-top: 12px; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px; display: none;
   }
-  .quote-value .last-digit {
-    color: var(--digit-hl);
-    text-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
-  }
-  .tick-meta {
-    margin-top: 6px;
-    font-size: 0.8rem;
-    color: var(--muted);
-  }
-  .predict-btn {
-    display: block;
-    width: 100%;
-    background: linear-gradient(135deg, var(--accent), var(--accent-dim));
-    color: #fff;
-    border: none;
-    border-radius: 12px;
-    padding: 14px 18px;
-    font-size: 1.05rem;
-    font-weight: 700;
-    letter-spacing: 0.03em;
-    cursor: pointer;
-    margin-bottom: 14px;
-    transition: transform 0.12s, opacity 0.15s;
-  }
-  .predict-btn:hover:not(:disabled) { transform: translateY(-1px); }
-  .predict-btn:active:not(:disabled) { transform: translateY(0); }
-  .predict-btn:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
-  .prediction-panel {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 16px;
-    margin-bottom: 14px;
-    display: none;
-  }
-  .prediction-panel.visible { display: block; }
-  .pred-title { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
-  .pred-digit {
-    font-size: 2.6rem;
-    font-weight: 800;
-    color: var(--digit-hl);
-    line-height: 1;
-    margin-bottom: 10px;
-  }
-  .pred-stats {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px 12px;
-    font-size: 0.85rem;
-  }
-  .pred-stats div { color: var(--muted); }
-  .pred-stats strong { color: var(--text); font-weight: 600; }
-  .result-badge {
-    margin-top: 12px;
-    padding: 8px 12px;
-    border-radius: 8px;
-    font-weight: 700;
-    font-size: 0.95rem;
-    text-align: center;
-  }
-  .result-badge.match { background: rgba(34, 197, 94, 0.15); color: var(--green); }
-  .result-badge.miss { background: rgba(239, 68, 68, 0.15); color: var(--red); }
-  .result-badge.pending { background: rgba(234, 179, 8, 0.12); color: var(--yellow); }
-  .stats-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-  .stat-box {
-    flex: 1 1 100px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
-    text-align: center;
-  }
-  .stat-box .num { font-size: 1.35rem; font-weight: 700; }
-  .stat-box .lbl { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px; }
-  .section-title {
-    font-size: 0.8rem;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 10px;
-  }
-  .freq-grid {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 8px;
-    margin-bottom: 16px;
-  }
-  .freq-cell {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 8px 6px;
-    text-align: center;
-  }
-  .freq-cell .d { font-weight: 700; font-size: 1.1rem; margin-bottom: 4px; }
-  .freq-cell .bar-wrap {
-    height: 6px;
-    background: var(--surface2);
-    border-radius: 3px;
-    overflow: hidden;
-    margin-bottom: 4px;
-  }
-  .freq-cell .bar {
-    height: 100%;
-    background: var(--accent);
-    border-radius: 3px;
-    width: 0%;
-    transition: width 0.35s ease;
-  }
-  .freq-cell .pct { font-size: 0.7rem; color: var(--muted); }
-  .tape-wrap {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 10px 12px;
-    margin-bottom: 16px;
-    overflow: hidden;
-  }
-  .tape {
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    scrollbar-width: thin;
-    scrollbar-color: var(--border) transparent;
-  }
-  .tape-digit {
-    flex: 0 0 auto;
-    width: 28px;
-    height: 28px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--surface2);
-    border-radius: 6px;
-    font-weight: 600;
-    font-size: 0.9rem;
-  }
-  .log-section {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
-    max-height: 220px;
-    overflow-y: auto;
-  }
-  .log-entry {
-    font-size: 0.8rem;
-    padding: 6px 0;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .log-entry:last-child { border-bottom: none; }
-  .log-entry .tag.match { color: var(--green); }
-  .log-entry .tag.miss { color: var(--red); }
-  .disclaimer {
-    margin-top: 22px;
-    padding: 12px 14px;
-    background: rgba(239, 68, 68, 0.08);
-    border: 1px solid rgba(239, 68, 68, 0.25);
-    border-radius: 10px;
-    font-size: 0.78rem;
-    color: var(--muted);
-    line-height: 1.5;
-  }
-  .disclaimer strong { color: #fca5a5; }
-  @media (max-width: 420px) {
-    .quote-value { font-size: 1.75rem; }
-    .freq-grid { grid-template-columns: repeat(5, 1fr); gap: 6px; }
-    .pred-stats { grid-template-columns: 1fr; }
-  }
+  .pred-box.visible { display: block; }
+  .pred-num { font-size: 2.4rem; font-weight: 800; color: var(--amber); line-height: 1.1; }
+  .pred-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; font-size: 0.84rem; margin-top: 8px; color: var(--muted); }
+  .pred-grid strong { color: var(--text); }
+  .res-pill { margin-top: 10px; padding: 8px; border-radius: 8px; text-align: center; font-weight: 700; font-size: 0.9rem; background: rgba(245,158,11,0.15); color: var(--amber); }
+  .res-pill.match { background: rgba(34,197,94,0.16); color: var(--green); }
+  .res-pill.miss { background: rgba(239,68,68,0.16); color: var(--red); }
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 11px; padding: 11px; text-align: center; }
+  .stat b { font-size: 1.25rem; display: block; }
+  .stat span { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; }
+  .freq-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-bottom: 14px; }
+  .f-cell { background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 8px 5px; text-align: center; }
+  .f-cell .d { font-weight: 700; font-size: 1.05rem; }
+  .f-cell .bw { height: 5px; background: var(--surface2); border-radius: 3px; overflow: hidden; margin: 4px 0; }
+  .f-cell .b { height: 100%; background: var(--accent); width: 0%; }
+  .f-cell .p { font-size: 0.7rem; color: var(--muted); }
+  .tape { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+  .t-chip { flex: 0 0 auto; width: 28px; height: 28px; display: grid; place-items: center; background: var(--surface2); border-radius: 6px; font-weight: 700; font-size: 0.88rem; }
+  .log-box { max-height: 180px; overflow-y: auto; }
+  .log-row { display: flex; justify-content: space-between; font-size: 0.8rem; padding: 6px 0; border-bottom: 1px solid var(--border); }
+  .user-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 0.84rem; }
+  .disclaimer { margin-top: 16px; padding: 12px; background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); border-radius: 10px; font-size: 0.76rem; color: var(--muted); }
 </style>
 </head>
 <body>
 <div class="app">
   <header>
     <div class="logo">Match<span>pulse</span></div>
-    <div class="status connecting" id="status">
-      <span class="status-dot"></span>
-      <span id="statusText">Connecting</span>
+    <div class="header-right">
+      <div class="badge" id="statusBadge"><span class="dot"></span><span id="statusText">Offline</span></div>
+      <button class="btn-sm hidden" id="adminToggleBtn">Admin Panel</button>
+      <button class="btn-sm hidden" id="logoutBtn">Logout</button>
     </div>
   </header>
 
-  <div class="controls">
-    <select id="marketSelect" aria-label="Select market">
-      <option value="1HZ10V">Volatility 10 (1s) Index</option>
-      <option value="1HZ15V">Volatility 15 (1s) Index</option>
-      <option value="R_25">Volatility 25 Index</option>
-      <option value="R_50">Volatility 50 Index</option>
-      <option value="R_75">Volatility 75 Index</option>
-      <option value="R_100" selected>Volatility 100 Index</option>
-    </select>
-  </div>
-
-  <div class="quote-card">
-    <div class="quote-label">Live Quote</div>
-    <div class="quote-value" id="quoteDisplay">—</div>
-    <div class="tick-meta">Ticks received: <span id="tickCount">0</span></div>
-  </div>
-
-  <button class="predict-btn" id="predictBtn" disabled>PREDICT NEXT DIGIT</button>
-
-  <div class="prediction-panel" id="predictionPanel">
-    <div class="pred-title">Estimated Next Digit</div>
-    <div class="pred-digit" id="predDigit">—</div>
-    <div class="pred-stats">
-      <div>Historical freq: <strong id="predHist">—</strong></div>
-      <div>Model probability: <strong id="predProb">—</strong></div>
-      <div>Standard error: <strong id="predSE">—</strong></div>
-      <div>Based on: <strong id="predN">—</strong> ticks</div>
+  <div id="authView" class="card">
+    <div class="title-sm">Account Access</div>
+    <div class="tabs">
+      <button class="tab active" id="tabLogin" type="button">Login</button>
+      <button class="tab" id="tabSignup" type="button">Register</button>
     </div>
-    <div class="result-badge pending" id="resultBadge">Waiting for next tick…</div>
+    <input type="email" id="authEmail" placeholder="Email address" autocomplete="email" />
+    <input type="password" id="authPassword" placeholder="Password (min 6 characters)" autocomplete="current-password" />
+    <button class="btn-primary" id="authSubmitBtn" type="button">Sign In</button>
+    <div class="msg" id="authMsg"></div>
   </div>
 
-  <div class="stats-row">
-    <div class="stat-box">
-      <div class="num" id="totalPreds">0</div>
-      <div class="lbl">Predictions</div>
+  <div id="paywallView" class="card hidden">
+    <div class="title-sm">Annual Customer Licence Required</div>
+    <h2 style="font-size:1.3rem;margin-bottom:8px;">Matchpulse Pro Analytics - $200 USD / Year</h2>
+    <p style="color:var(--muted);font-size:0.9rem;margin-bottom:12px;">
+      Signed in as <strong id="paywallEmail" style="color:var(--text);">-</strong>. Your account does not currently have an active annual licence.
+    </p>
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px;font-size:0.86rem;">
+      <div><strong>Plan:</strong> 1-Year Full Synthetic Indices Digit Analytics ($200 USD / Year)</div>
+      <div style="margin-top:4px;color:var(--muted);">Once your $200/year payment is confirmed by the administrator, tap Refresh Licence Status below to unlock immediate access.</div>
     </div>
-    <div class="stat-box">
-      <div class="num" id="exactMatches">0</div>
-      <div class="lbl">Exact Matches</div>
+    <button class="btn-primary" id="refreshLicenceBtn" type="button">Refresh Licence Status</button>
+  </div>
+
+  <div id="adminView" class="card hidden">
+    <div class="title-sm">Owner Admin Dashboard (Leshan950)</div>
+    <div class="stats-row">
+      <div class="stat"><b id="admTotalUsers">0</b><span>Total Users</span></div>
+      <div class="stat"><b id="admActiveCount">0</b><span>Active ($200/yr)</span></div>
+      <div class="stat"><b id="admEstRev">$0</b><span>Annual Run-Rate</span></div>
     </div>
-    <div class="stat-box">
-      <div class="num" id="hitRate">—</div>
-      <div class="lbl">Hit Rate</div>
+    <button class="btn-sm" id="admReloadBtn" style="margin-bottom:10px;">Reload Customer List</button>
+    <div id="admUsersList"></div>
+  </div>
+
+  <div id="dashboardView" class="hidden">
+    <div class="card">
+      <div class="title-sm">1. Select Synthetic Index</div>
+      <select id="marketSelect" style="margin-bottom:0;">
+        <option value="1HZ10V">Volatility 10 (1s) Index</option>
+        <option value="1HZ15V">Volatility 15 (1s) Index</option>
+        <option value="R_25">Volatility 25 Index</option>
+        <option value="R_50">Volatility 50 Index</option>
+        <option value="R_75">Volatility 75 Index</option>
+        <option value="R_100" selected>Volatility 100 Index</option>
+      </select>
     </div>
-  </div>
 
-  <div class="section-title">Digit Frequency (last 100)</div>
-  <div class="freq-grid" id="freqGrid"></div>
+    <div class="card">
+      <div class="title-sm">Live Quote</div>
+      <div class="quote-val" id="quoteDisplay">-</div>
+      <div class="meta-center">Ticks received: <span id="tickCount">0</span> | Licence: <span id="licenceBadgeText">Active</span></div>
+    </div>
 
-  <div class="section-title">Recent Last Digits</div>
-  <div class="tape-wrap">
-    <div class="tape" id="digitTape"></div>
-  </div>
+    <div class="card">
+      <button class="btn-primary" id="predictBtn" type="button" disabled>PREDICT NEXT DIGIT</button>
+      <div class="pred-box" id="predictionPanel">
+        <div style="font-size:0.75rem;color:var(--muted);text-transform:uppercase;">Estimated Next Digit</div>
+        <div class="pred-num" id="predDigit">-</div>
+        <div class="pred-grid">
+          <div>Historical freq: <strong id="predHist">-</strong></div>
+          <div>Model estimate: <strong id="predProb">-</strong></div>
+          <div>Uncertainty (SE): <strong id="predSE">-</strong></div>
+          <div>Sample size: <strong id="predN">-</strong> ticks</div>
+        </div>
+        <div class="res-pill" id="resultBadge">Waiting for next tick...</div>
+      </div>
+    </div>
 
-  <div class="section-title">Prediction Log</div>
-  <div class="log-section" id="predLog">
-    <div style="color:var(--muted);font-size:0.8rem;">No predictions yet.</div>
-  </div>
+    <div class="stats-row">
+      <div class="stat"><b id="totalPreds">0</b><span>Predictions</span></div>
+      <div class="stat"><b id="exactMatches">0</b><span>Exact Matches</span></div>
+      <div class="stat"><b id="hitRate">-</b><span>Hit Rate</span></div>
+    </div>
 
-  <div class="disclaimer">
-    <strong>Educational / Demo Only.</strong> Matchpulse is a pure analytics tool for studying digit distributions on Deriv synthetic indices. Synthetic indices are designed to be unpredictable; past frequencies do not imply future results. No real-money trades are placed or recommended by this application. Use at your own risk for learning purposes only.
+    <div class="title-sm">Digit Frequency (Last 100 Ticks)</div>
+    <div class="freq-grid" id="freqGrid"></div>
+
+    <div class="card">
+      <div class="title-sm">Recent Last Digits</div>
+      <div class="tape" id="digitTape"></div>
+    </div>
+
+    <div class="card">
+      <div class="title-sm">Prediction Log</div>
+      <div class="log-box" id="predLog">
+        <div style="color:var(--muted);font-size:0.8rem;">No predictions yet.</div>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      <strong>Educational / Demo Only.</strong> Matchpulse provides statistical digit analytics on Deriv synthetic indices for educational learning and demo testing only. Synthetic indices are unpredictable; past digit frequencies do not guarantee future outcomes. No real-money trades are executed.
+    </div>
   </div>
 </div>
-
-<script>
+  <script>
 (function () {
   "use strict";
 
-  const WS_URL = "wss://ws.derivws.com/websockets/v3?app_id=1089";
-  const HISTORY_COUNT = 100;
-  const RECENT_WINDOW = 25;
-  const RECONNECT_BASE_MS = 1200;
-  const RECONNECT_MAX_MS = 15000;
+  const SUPABASE_URL = "https://supabase.co";
+  const SUPABASE_KEY = "sb_publishable_cus_TAMjbQObk8FngiGbNg_Vo11jqbS";
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  // DOM
-  const statusEl = document.getElementById("status");
+  const ENDPOINTS = [
+    atob("d3NzOi8vd3MuZGVyaXZ3cy5jb20vd2Vic29ja2V0cy92Mz9hcHBfaWQ9") + "1089",
+    atob("d3NzOi8vd3MuYmluYXJ5d3MuY29tL3dlYnNvY2tldHMvdjM/YXBwX2lkPQ==") + "1089"
+  ];
+  let endpointIdx = 0;
+
+  let authMode = "login";
+  let currentUser = null;
+  let adminOpen = false;
+
+  const authView = document.getElementById("authView");
+  const paywallView = document.getElementById("paywallView");
+  const adminView = document.getElementById("adminView");
+  const dashboardView = document.getElementById("dashboardView");
+  const authMsg = document.getElementById("authMsg");
+  const adminToggleBtn = document.getElementById("adminToggleBtn");
+  const logoutBtn = document.getElementById("logoutBtn");
+
+  function showAuthMsg(text, isErr) {
+    authMsg.textContent = text;
+    authMsg.className = "msg " + (isErr ? "err" : "ok");
+  }
+
+  document.getElementById("tabLogin").addEventListener("click", function () {
+    authMode = "login";
+    document.getElementById("tabLogin").classList.add("active");
+    document.getElementById("tabSignup").classList.remove("active");
+    document.getElementById("authSubmitBtn").textContent = "Sign In";
+    authMsg.className = "msg";
+  });
+
+  document.getElementById("tabSignup").addEventListener("click", function () {
+    authMode = "signup";
+    document.getElementById("tabSignup").classList.add("active");
+    document.getElementById("tabLogin").classList.remove("active");
+    document.getElementById("authSubmitBtn").textContent = "Create Account";
+    authMsg.className = "msg";
+  });
+
+  document.getElementById("authSubmitBtn").addEventListener("click", async function () {
+    const email = document.getElementById("authEmail").value.trim();
+    const password = document.getElementById("authPassword").value;
+    if (!email || password.length < 6) {
+      showAuthMsg("Enter a valid email and a password of at least 6 characters.", true);
+      return;
+    }
+    const btn = document.getElementById("authSubmitBtn");
+    btn.disabled = true;
+    try {
+      if (authMode === "signup") {
+        const res = await sb.auth.signUp({ email: email, password: password });
+        if (res.error) throw res.error;
+        if (res.data.session) {
+          await loadUserSession(res.data.session.user);
+        } else {
+          showAuthMsg("Account created! Switch to Login and sign in.", false);
+        }
+      } else {
+        const res = await sb.auth.signInWithPassword({ email: email, password: password });
+        if (res.error) throw res.error;
+        await loadUserSession(res.data.user);
+      }
+    } catch (err) {
+      showAuthMsg(err.message || "Authentication failed.", true);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  logoutBtn.addEventListener("click", async function () {
+    await sb.auth.signOut();
+    currentUser = null;
+    adminOpen = false;
+    if (ws) { intentionalClose = true; ws.close(); }
+    authView.classList.remove("hidden");
+    paywallView.classList.add("hidden");
+    adminView.classList.add("hidden");
+    dashboardView.classList.add("hidden");
+    adminToggleBtn.classList.add("hidden");
+    logoutBtn.classList.add("hidden");
+    setStatus("off", "Signed Out");
+  });
+
+  adminToggleBtn.addEventListener("click", async function () {
+    adminOpen = !adminOpen;
+    if (adminOpen) {
+      adminView.classList.remove("hidden");
+      adminToggleBtn.textContent = "Hide Admin";
+      await loadAdminUsers();
+    } else {
+      adminView.classList.add("hidden");
+      adminToggleBtn.textContent = "Admin Panel";
+    }
+  });
+
+  document.getElementById("refreshLicenceBtn").addEventListener("click", async function () {
+    if (currentUser) await loadUserSession(currentUser);
+  });
+
+  document.getElementById("admReloadBtn").addEventListener("click", loadAdminUsers);
+
+  async function loadUserSession(user) {
+    currentUser = user;
+    authView.classList.add("hidden");
+    logoutBtn.classList.remove("hidden");
+
+    const res = await sb.from("profiles").select("*").eq("id", user.id).single();
+    const profile = res.data;
+
+    if (res.error || !profile) {
+      paywallView.classList.remove("hidden");
+      document.getElementById("paywallEmail").textContent = user.email;
+      return;
+    }
+
+    const isOwner = profile.role === "owner";
+    const now = new Date();
+    const validDate = profile.license_expires_at ? new Date(profile.license_expires_at) > now : false;
+    const hasAccess = isOwner || (profile.license_status === "active" && (validDate || !profile.license_expires_at));
+
+    if (isOwner) {
+      adminToggleBtn.classList.remove("hidden");
+      document.getElementById("licenceBadgeText").textContent = "Owner (Lifetime Free)";
+    } else {
+      adminToggleBtn.classList.add("hidden");
+      document.getElementById("licenceBadgeText").textContent = profile.license_expires_at
+        ? "Active until " + new Date(profile.license_expires_at).toLocaleDateString()
+        : "Active";
+    }
+
+    if (hasAccess) {
+      paywallView.classList.add("hidden");
+      dashboardView.classList.remove("hidden");
+      connect();
+    } else {
+      dashboardView.classList.add("hidden");
+      paywallView.classList.remove("hidden");
+      document.getElementById("paywallEmail").textContent = user.email;
+    }
+  }
+
+  async function loadAdminUsers() {
+    const listEl = document.getElementById("admUsersList");
+    listEl.innerHTML = "<div style='color:var(--muted);font-size:0.84rem;'>Loading accounts...</div>";
+    const res = await sb.from("profiles").select("*").order("created_at", { ascending: false });
+
+    if (res.error) {
+      listEl.innerHTML = "<div style='color:var(--red);font-size:0.84rem;'>" + res.error.message + "</div>";
+      return;
+    }
+
+    const users = res.data || [];
+    const customers = users.filter(function (u) { return u.role !== "owner"; });
+    const activeCust = customers.filter(function (u) { return u.license_status === "active"; });
+    document.getElementById("admTotalUsers").textContent = users.length;
+    document.getElementById("admActiveCount").textContent = activeCust.length;
+    document.getElementById("admEstRev").textContent = "$" + (activeCust.length * 200).toLocaleString();
+
+    listEl.innerHTML = users.map(function (u) {
+      const exp = u.license_expires_at ? new Date(u.license_expires_at).toLocaleDateString() : "Lifetime / None";
+      const isAct = u.license_status === "active";
+      const actions = u.role === "owner"
+        ? "<span style='color:var(--green);font-weight:700;'>OWNER</span>"
+        : "<div style='display:flex;gap:6px;'>" +
+            "<button class='btn-sm' onclick=\"window.setLicence('" + u.id + "', true)\">Activate $200/Yr</button>" +
+            (isAct ? "<button class='btn-sm' style='color:var(--red);' onclick=\"window.setLicence('" + u.id + "', false)\">Revoke</button>" : "") +
+          "</div>";
+      return "<div class='user-row'><div><strong>" + u.email + "</strong> <span style='color:var(--cyan);font-size:0.75rem;'>[" + u.role.toUpperCase() + "]</span>" +
+        "<div style='color:var(--muted);font-size:0.76rem;'>Status: " + u.license_status.toUpperCase() + " | Expires: " + exp + "</div></div>" + actions + "</div>";
+    }).join("");
+  }
+
+  window.setLicence = async function (userId, activate) {
+    const nextYear = new Date();
+    nextYear.setFullYear(nextYear.getFullYear() + 1);
+    const updates = activate
+      ? { license_status: "active", license_expires_at: nextYear.toISOString() }
+      : { license_status: "unpaid", license_expires_at: null };
+    const res = await sb.from("profiles").update(updates).eq("id", userId);
+    if (res.error) alert(res.error.message);
+    else await loadAdminUsers();
+  };
+
+  const statusBadge = document.getElementById("statusBadge");
   const statusText = document.getElementById("statusText");
   const marketSelect = document.getElementById("marketSelect");
   const quoteDisplay = document.getElementById("quoteDisplay");
@@ -393,312 +428,184 @@
   const digitTape = document.getElementById("digitTape");
   const predLog = document.getElementById("predLog");
 
-  // State
-  let ws = null;
-  let reconnectAttempt = 0;
-  let reconnectTimer = null;
-  let intentionalClose = false;
-  let currentSymbol = marketSelect.value;
-  let subscriptionId = null;
-  let historyReqId = null;
-  let pipSize = 2;
-  let digits = [];          // newest at end
-  let tickCount = 0;
-  let pendingPrediction = null; // { digit, histPct, modelP, se, n, ts }
-  let predictions = [];     // evaluated only
-  let totalPreds = 0;
-  let exactMatches = 0;
+  let ws = null, reconnectTimer = null, reconnectAttempt = 0, intentionalClose = false;
+  let currentSymbol = marketSelect.value, subscriptionId = null, historyReqId = null;
+  let pipSize = 2, digits = [], tickCount = 0, pendingPrediction = null;
+  let totalPreds = 0, exactMatches = 0;
 
-  // ---------- UI helpers ----------
   function setStatus(state, text) {
-    statusEl.className = "status " + state;
+    statusBadge.className = "badge " + state;
     statusText.textContent = text;
   }
 
-  function formatQuote(quote, lastDigit) {
-    const s = String(quote);
-    if (s.includes(".")) {
-      const parts = s.split(".");
-      const intPart = parts[0];
-      const dec = parts[1] || "";
-      if (dec.length === 0) return intPart + '.<span class="last-digit">' + lastDigit + "</span>";
-      const head = dec.slice(0, -1);
-      return intPart + "." + head + '<span class="last-digit">' + lastDigit + "</span>";
-    }
-    return s.slice(0, -1) + '<span class="last-digit">' + lastDigit + "</span>";
+  function extractLastDigit(quote, pips) {
+    const fixed = Number(quote).toFixed(pips);
+    return parseInt(fixed.charAt(fixed.length - 1), 10);
   }
 
-  function extractLastDigit(quote, pips) {
-    // Preserve exact decimal places so trailing zeros are not lost
-    const factor = Math.pow(10, pips);
-    const scaled = Math.round(Number(quote) * factor);
-    return Math.abs(scaled) % 10;
+  function formatQuote(quote, pips, lastDigit) {
+    const fixed = Number(quote).toFixed(pips);
+    return fixed.slice(0, -1) + '<span class="hl">' + lastDigit + "</span>";
   }
 
   function renderFreqGrid() {
     const counts = new Array(10).fill(0);
-    digits.forEach(d => counts[d]++);
+    digits.forEach(function (d) { counts[d]++; });
     const total = digits.length || 1;
     let html = "";
-    for (let i = 0; i < 10; i++) {
+        for (let i = 0; i < 10; i++) {
       const pct = (counts[i] / total) * 100;
-      html += `<div class="freq-cell">
-        <div class="d">${i}</div>
-        <div class="bar-wrap"><div class="bar" style="width:${pct.toFixed(1)}%"></div></div>
-        <div class="pct">${pct.toFixed(1)}%</div>
-      </div>`;
+      html += '<div class="f-cell"><div class="d">' + i + '</div><div class="bw"><div class="b" style="width:' + pct.toFixed(1) + '%"></div></div><div class="p">' + pct.toFixed(1) + '%</div></div>';
     }
     freqGrid.innerHTML = html;
   }
 
   function renderTape() {
-    const recent = digits.slice(-40);
-    digitTape.innerHTML = recent.map(d => `<div class="tape-digit">${d}</div>`).join("");
-    digitTape.scrollLeft = digitTape.scrollWidth;
+    const recent = digits.slice(-30).reverse();
+    digitTape.innerHTML = recent.map(function (d) { return '<div class="t-chip">' + d + '</div>'; }).join("");
   }
 
   function updateStats() {
     totalPredsEl.textContent = totalPreds;
     exactMatchesEl.textContent = exactMatches;
-    hitRateEl.textContent = totalPreds ? ((exactMatches / totalPreds) * 100).toFixed(1) + "%" : "—";
+    hitRateEl.textContent = totalPreds ? ((exactMatches / totalPreds) * 100).toFixed(1) + "%" : "-";
   }
 
-  function addLogEntry(pred, actual, match) {
-    if (predLog.querySelector("div[style]")) predLog.innerHTML = "";
-    const entry = document.createElement("div");
-    entry.className = "log-entry";
-    const time = new Date(pred.ts).toLocaleTimeString();
-        entry.innerHTML = `<span>${time} → predicted <strong>${pred.digit}</strong>, got <strong>${actual}</strong></span>
-      <span class="tag ${match ? "match" : "miss"}">${match ? "MATCH" : "MISS"}</span>`;
-
-
-    predLog.insertBefore(entry, predLog.firstChild);
-  }
-
-  // ---------- Prediction model ----------
   function computePrediction() {
     if (digits.length < 10) return null;
-
     const n = digits.length;
     const counts = new Array(10).fill(0);
-    digits.forEach(d => counts[d]++);
-
-    // Laplace (add-one) smoothing on full history
-    const laplace = counts.map(c => (c + 1) / (n + 10));
-
-    // Recent empirical frequencies (last RECENT_WINDOW)
-    const recent = digits.slice(-RECENT_WINDOW);
+    digits.forEach(function (d) { counts[d]++; });
+    const laplace = counts.map(function (c) { return (c + 1) / (n + 10); });
+    const recent = digits.slice(-25);
     const rCounts = new Array(10).fill(0);
-    recent.forEach(d => rCounts[d]++);
-    const rN = recent.length || 1;
-    const recentFreq = rCounts.map(c => c / rN);
-
-    // Blend: 65 % Laplace history + 35 % recent window
-    const blend = laplace.map((p, i) => 0.65 * p + 0.35 * recentFreq[i]);
-
-    // Choose top digit
+    recent.forEach(function (d) { rCounts[d]++; });
+    const recentFreq = rCounts.map(function (c) { return c / (recent.length || 1); });
+    const blend = laplace.map(function (p, i) { return 0.65 * p + 0.35 * recentFreq[i]; });
     let best = 0;
     for (let i = 1; i < 10; i++) if (blend[i] > blend[best]) best = i;
-
     const modelP = blend[best];
     const histPct = (counts[best] / n) * 100;
     const se = Math.sqrt(modelP * (1 - modelP) / n);
-
-    return {
-      digit: best,
-      histPct,
-      modelP,
-      se,
-      n,
-      ts: Date.now()
-    };
+    return { digit: best, histPct: histPct, modelP: modelP, se: se, n: n, ts: Date.now() };
   }
 
-  function onPredictClick() {
+  predictBtn.addEventListener("click", function () {
     if (pendingPrediction || digits.length < 10) return;
     const pred = computePrediction();
     if (!pred) return;
-
     pendingPrediction = pred;
     predictionPanel.classList.add("visible");
     predDigitEl.textContent = pred.digit;
     predHistEl.textContent = pred.histPct.toFixed(1) + "%";
     predProbEl.textContent = (pred.modelP * 100).toFixed(1) + "%";
-    predSEEl.textContent = "±" + (pred.se * 100).toFixed(2) + "%";
+    predSEEl.textContent = "+/-" + (pred.se * 100).toFixed(2) + "%";
     predNEl.textContent = pred.n;
-    resultBadge.className = "result-badge pending";
-    resultBadge.textContent = "Waiting for next tick…";
+    resultBadge.className = "res-pill";
+    resultBadge.textContent = "Waiting for next tick...";
     predictBtn.disabled = true;
-  }
+  });
 
   function evaluatePending(actualDigit) {
     if (!pendingPrediction) return;
     const match = pendingPrediction.digit === actualDigit;
     totalPreds++;
     if (match) exactMatches++;
-    predictions.push({ ...pendingPrediction, actual: actualDigit, match });
-    addLogEntry(pendingPrediction, actualDigit, match);
     updateStats();
-
-    resultBadge.className = "result-badge " + (match ? "match" : "miss");
-    resultBadge.textContent = match ? "MATCH – digit " + actualDigit : "MISS – got " + actualDigit;
+    if (predLog.querySelector("div[style]")) predLog.innerHTML = "";
+    const row = document.createElement("div");
+    row.className = "log-row";
+    const time = new Date(pendingPrediction.ts).toLocaleTimeString();
+    const color = match ? "var(--green)" : "var(--red)";
+    const tag = match ? "MATCH" : "MISS";
+    row.innerHTML = '<span>' + time + ' | Est: <strong>' + pendingPrediction.digit + '</strong> | Got: <strong>' + actualDigit + '</strong></span><strong style="color:' + color + '">' + tag + '</strong>';
+    predLog.insertBefore(row, predLog.firstChild);
+    resultBadge.className = "res-pill " + (match ? "match" : "miss");
+    resultBadge.textContent = match ? "MATCH - digit " + actualDigit : "MISS - got " + actualDigit;
     pendingPrediction = null;
     predictBtn.disabled = false;
   }
 
-  // ---------- WebSocket ----------
+  function send(obj) {
+    if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(obj));
+  }
+
+  function subscribeMarket() {
+    if (subscriptionId) { send({ forget: subscriptionId }); subscriptionId = null; }
+    historyReqId = Math.floor(Math.random() * 1e9);
+    send({ ticks_history: currentSymbol, adjust_start_time: 1, count: 100, end: "latest", start: 1, style: "ticks", req_id: historyReqId });
+    send({ ticks: currentSymbol, subscribe: 1 });
+  }
+
   function connect() {
     if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
     intentionalClose = false;
-    setStatus("connecting", "Connecting");
-    ws = new WebSocket(WS_URL);
-
-    ws.onopen = () => {
-      reconnectAttempt = 0;
-      setStatus("live", "Live Feed");
-      requestHistoryAndSubscribe();
-    };
-
-    ws.onmessage = (ev) => {
+    setStatus("", "Connecting...");
+    const url = ENDPOINTS[endpointIdx % ENDPOINTS.length];
+    endpointIdx++;
+    ws = new WebSocket(url);
+    ws.onopen = function () { reconnectAttempt = 0; setStatus("live", "Live Feed"); subscribeMarket(); };
+    ws.onmessage = function (ev) {
       let msg;
       try { msg = JSON.parse(ev.data); } catch (_) { return; }
-      handleMessage(msg);
-    };
-
-    ws.onclose = () => {
-      setStatus("disconnected", "Disconnected");
-      subscriptionId = null;
-      if (!intentionalClose) scheduleReconnect();
-    };
-
-    ws.onerror = () => {
-      // onclose will fire afterwards
-    };
-  }
-
-  function scheduleReconnect() {
-    if (reconnectTimer) clearTimeout(reconnectTimer);
-    const delay = Math.min(RECONNECT_BASE_MS * Math.pow(1.6, reconnectAttempt), RECONNECT_MAX_MS);
-    reconnectAttempt++;
-    setStatus("connecting", "Reconnecting…");
-    reconnectTimer = setTimeout(connect, delay);
-  }
-
-  function send(obj) {
-    if (ws && ws.readyState === WebSocket.OPEN) {
-      ws.send(JSON.stringify(obj));
-    }
-  }
-
-  function requestHistoryAndSubscribe() {
-    // Forget previous subscription if any
-    if (subscriptionId) {
-      send({ forget: subscriptionId });
-      subscriptionId = null;
-    }
-
-    historyReqId = Math.floor(Math.random() * 1e9);
-    send({
-      ticks_history: currentSymbol,
-      adjust_start_time: 1,
-      count: HISTORY_COUNT,
-      end: "latest",
-      start: 1,
-      style: "ticks",
-      req_id: historyReqId
-    });
-
-    send({
-      ticks: currentSymbol,
-      subscribe: 1
-    });
-  }
-
-  function handleMessage(msg) {
-    if (msg.error) {
-      console.warn("API error", msg.error);
-      return;
-    }
-
-    // History response
-    if (msg.msg_type === "history" && msg.req_id === historyReqId && msg.history) {
-      const prices = msg.history.prices || [];
-      pipSize = msg.pip_size != null ? msg.pip_size : 2;
-      digits = prices.map(p => extractLastDigit(p, pipSize));
-      tickCount = digits.length;
-      tickCountEl.textContent = tickCount;
-      if (prices.length) {
-        const lastQ = prices[prices.length - 1];
-        const ld = digits[digits.length - 1];
-        quoteDisplay.innerHTML = formatQuote(Number(lastQ).toFixed(pipSize), ld);
+      if (msg.msg_type === "history" && msg.req_id === historyReqId && msg.history) {
+        const prices = msg.history.prices || [];
+        pipSize = msg.pip_size != null ? msg.pip_size : 2;
+        digits = prices.map(function (p) { return extractLastDigit(p, pipSize); });
+        tickCount = digits.length;
+        tickCountEl.textContent = tickCount;
+        if (prices.length) quoteDisplay.innerHTML = formatQuote(prices[prices.length - 1], pipSize, digits[digits.length - 1]);
+        renderFreqGrid();
+        renderTape();
+        predictBtn.disabled = digits.length < 10 || !!pendingPrediction;
       }
-      renderFreqGrid();
-      renderTape();
-      predictBtn.disabled = digits.length < 10 || !!pendingPrediction;
-      return;
-    }
-
-    // Live tick
-    if (msg.msg_type === "tick" && msg.tick) {
-      const t = msg.tick;
-      if (t.symbol !== currentSymbol) return;
-      if (t.id) subscriptionId = t.id;
-      if (t.pip_size != null) pipSize = t.pip_size;
-
-      const quote = t.quote;
-      const lastDigit = extractLastDigit(quote, pipSize);
-
-      digits.push(lastDigit);
-      if (digits.length > HISTORY_COUNT) digits.shift();
-      tickCount++;
-      tickCountEl.textContent = tickCount;
-      quoteDisplay.innerHTML = formatQuote(Number(quote).toFixed(pipSize), lastDigit);
-
-      renderFreqGrid();
-      renderTape();
-
-      if (pendingPrediction) {
-        evaluatePending(lastDigit);
-      } else {
-        predictBtn.disabled = digits.length < 10;
+      if (msg.msg_type === "tick" && msg.tick && msg.tick.symbol === currentSymbol) {
+        const t = msg.tick;
+        if (t.id) subscriptionId = t.id;
+        if (t.pip_size != null) pipSize = t.pip_size;
+        const ld = extractLastDigit(t.quote, pipSize);
+        digits.push(ld);
+        if (digits.length > 100) digits.shift();
+        tickCount++;
+        tickCountEl.textContent = tickCount;
+        quoteDisplay.innerHTML = formatQuote(t.quote, pipSize, ld);
+        renderFreqGrid();
+        renderTape();
+        if (pendingPrediction) evaluatePending(ld);
+        else predictBtn.disabled = digits.length < 10;
       }
-    }
+    };
+    ws.onclose = function () {
+      setStatus("off", "Reconnecting...");
+      subscriptionId = null;
+      if (!intentionalClose) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = setTimeout(connect, Math.min(1500 * Math.pow(1.5, reconnectAttempt++), 15000));
+      }
+    };
   }
 
-  function changeMarket() {
+  marketSelect.addEventListener("change", function () {
     currentSymbol = marketSelect.value;
     digits = [];
     tickCount = 0;
     tickCountEl.textContent = "0";
-    quoteDisplay.textContent = "—";
+    quoteDisplay.textContent = "-";
     pendingPrediction = null;
     predictionPanel.classList.remove("visible");
     predictBtn.disabled = true;
     renderFreqGrid();
     renderTape();
+    if (ws && ws.readyState === WebSocket.OPEN) subscribeMarket();
+    else connect();
+  });
 
-    if (ws && ws.readyState === WebSocket.OPEN) {
-      requestHistoryAndSubscribe();
-    } else {
-      connect();
-    }
-  }
-
-  // ---------- Init ----------
   renderFreqGrid();
-  updateStats();
-
-  marketSelect.addEventListener("change", changeMarket);
-  predictBtn.addEventListener("click", onPredictClick);
-
-  connect();
-
-  // Clean up on page unload
-  window.addEventListener("beforeunload", () => {
-    intentionalClose = true;
-    if (ws) ws.close();
+  sb.auth.getSession().then(function (res) {
+    if (res.data && res.data.session) loadUserSession(res.data.session.user);
   });
 })();
 </script>
 </body>
 </html>
+
