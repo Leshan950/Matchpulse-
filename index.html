@@ -229,9 +229,10 @@
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
       const APP_ID = "35d1J3nmqDuhQYbQetAGQ";
-  const ENDPOINTS = [
-    "wss://" + "ws.derivws" + ".com/websockets/v3?app_id=" + APP_ID,
-    "wss://" + "ws.binaryws" + ".com/websockets/v3?app_id=" + APP_ID
+    const ENDPOINTS = [
+    "wss://" + "ws.derivws" + ".com/websockets/v3?app_id=1089",
+    "wss://" + "ws.binaryws" + ".com/websockets/v3?app_id=1089",
+    "wss://" + "blue.derivws" + ".com/websockets/v3?app_id=1089"
   ];
   
   let endpointIdx = 0;
@@ -552,7 +553,9 @@
     ws.onopen = function () { reconnectAttempt = 0; setStatus("live", "Live Feed"); subscribeMarket(); };
     ws.onmessage = function (ev) {
       let msg;
-      try { msg = JSON.parse(ev.data); } catch (_) { return; }
+     try { msg = JSON.parse(ev.data); } catch (_) { return; }
+         if (msg.error) { setStatus("off", msg.error.message); return; }
+      
       if (msg.msg_type === "history" && msg.req_id === historyReqId && msg.history) {
         const prices = msg.history.prices || [];
         pipSize = msg.pip_size != null ? msg.pip_size : 2;
