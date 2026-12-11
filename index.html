@@ -1,358 +1,701 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0b1020">
-<title>Matchpulse | Digit Analytics</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Matchpulse – Deriv Digit Analytics</title>
 <style>
-:root{color-scheme:dark;--bg:#080d19;--panel:#111a2b;--panel2:#0d1524;--line:#25334b;--muted:#91a0b8;--text:#edf3ff;--cyan:#46d9e8;--green:#3bd69b;--red:#ff657a;--amber:#f4c76b}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at top,#15233b 0,#080d19 55%);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-main{max-width:1100px;margin:auto;padding:22px 16px 40px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px}
-.brand{display:flex;align-items:center;gap:12px}
-.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#46d9e8,#5478ff);display:grid;place-items:center;color:#07101c;font-weight:900;font-size:22px}
-.brand h1{margin:0;font-size:23px;letter-spacing:.3px}
-.brand p{margin:1px 0 0;color:var(--muted);font-size:12px}
-.status{display:flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid var(--line);border-radius:99px;background:#0d1524;color:var(--muted);font-size:12px}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--amber)}
-.status.live .dot{background:var(--green);box-shadow:0 0 12px var(--green)}
-.status.off .dot{background:var(--red)}
-.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
-.panel{background:linear-gradient(145deg,rgba(20,31,51,.98),rgba(13,21,36,.98));border:1px solid var(--line);border-radius:17px;padding:17px;min-width:0;box-shadow:0 10px 30px #0002}
-.market{grid-column:span 12;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.market label{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
-select,button{font:inherit}
-select{background:#091222;color:var(--text);border:1px solid #34445f;border-radius:10px;padding:11px 36px 11px 12px;min-width:min(100%,290px);outline:none}
-.quote{grid-column:span 7}.stats{grid-column:span 5}.predict-panel{grid-column:span 12}
-.section-title{font-size:12px;color:var(--muted);font-weight:750;letter-spacing:.1em;text-transform:uppercase;margin:0 0 13px}
-.price{font-size:clamp(27px,5vw,43px);font-weight:800;letter-spacing:.02em;overflow-wrap:anywhere}
-.last-digit{color:var(--cyan);text-shadow:0 0 18px #46d9e855}
-.quote-foot{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:9px}
-.quote-foot strong{color:var(--text);font-weight:700}
-.statrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.statbox{padding:13px;border:1px solid var(--line);border-radius:12px;background:#0a1322}
-.statbox span{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.07em}
-.statbox strong{font-size:21px;display:block;margin-top:3px}
-.predict-btn{width:100%;background:linear-gradient(135deg,#3b82f6,#46d9e8);color:#06101d;border:none;border-radius:12px;padding:15px;font-size:16px;font-weight:900;letter-spacing:.06em;cursor:pointer;box-shadow:0 6px 20px rgba(70,217,232,.2)}
-.predict-btn:disabled{background:#1e293b;color:#64748b;box-shadow:none;cursor:not-allowed}
-.est-card{margin-top:14px;background:#0a1322;border:1px solid var(--line);border-radius:12px;padding:14px;display:none}
-.est-card.show{display:block}
-.est-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.est-main{display:flex;align-items:center;gap:14px}
-.est-badge{width:56px;height:56px;border-radius:14px;background:rgba(70,217,232,.14);border:1px solid rgba(70,217,232,.45);color:var(--cyan);font-size:30px;font-weight:900;display:grid;place-items:center}
-.est-info{font-size:13px;color:var(--muted);line-height:1.55}
-.est-info strong{color:var(--text)}
-.pill{font-size:12px;font-weight:700;padding:5px 10px;border-radius:8px;background:rgba(244,199,107,.15);color:var(--amber)}
-.pill.hit{background:rgba(59,214,155,.15);color:var(--green)}
-.pill.miss{background:rgba(255,101,122,.15);color:var(--red)}
-.perf-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.perf-item{background:#091222;border:1px solid var(--line);border-radius:10px;padding:9px;text-align:center}
-.perf-item b{display:block;font-size:17px}
-.perf-item span{font-size:11px;color:var(--muted);text-transform:uppercase}
-.log-list{margin-top:10px;max-height:150px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
-.log-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;background:#091222;border:1px solid var(--line);border-radius:8px;padding:7px 10px}
-.history{grid-column:span 7}.tape-panel{grid-column:span 5}
-.digit-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
-.digit{background:#0a1322;border:1px solid var(--line);border-radius:11px;padding:10px 9px}
-.digit.best{border-color:var(--cyan);background:#0f2035}
-.digit-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
-.digit-head b{font-size:18px}.digit-head span{font-size:11px;color:var(--muted)}
-.track{height:6px;background:#202d42;border-radius:20px;overflow:hidden}
-.bar{height:100%;width:0;background:linear-gradient(90deg,#477cff,var(--cyan));border-radius:20px;transition:width .25s}
-.tape{display:flex;gap:6px;flex-wrap:wrap;align-content:flex-start;min-height:112px}
-.chip{width:29px;height:29px;border-radius:8px;display:grid;place-items:center;background:#17263d;border:1px solid #30435f;font-weight:750;font-size:13px}
-.chip:first-child{background:#123c4a;border-color:#2a9caf;color:#8df5ff}
-.note{grid-column:span 12;color:var(--muted);font-size:12px;line-height:1.65}.note strong{color:#dce8fa}
-.footer{margin-top:15px;text-align:center;color:#65758e;font-size:11px}
-button{background:#17253c;color:var(--text);border:1px solid #344966;border-radius:10px;padding:10px 13px;cursor:pointer}
-button:hover{border-color:var(--cyan)}
-@media(max-width:700px){main{padding:15px 12px 30px}.quote,.stats,.history,.tape-panel{grid-column:span 12}.panel{padding:14px}.brand h1{font-size:20px}}
-@media(max-width:360px){.digit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  :root {
+    --bg: #0b0f14;
+    --surface: #141a22;
+    --surface2: #1c2430;
+    --border: #2a3544;
+    --text: #e8eef6;
+    --muted: #8b9bb0;
+    --accent: #3b82f6;
+    --accent-dim: #2563eb;
+    --green: #22c55e;
+    --red: #ef4444;
+    --yellow: #eab308;
+    --digit-hl: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 12px 14px 40px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .logo span { color: var(--accent); }
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+  .status.connecting .status-dot { background: var(--yellow); animation: pulse 1.2s infinite; }
+  .status.live .status-dot { background: var(--green); }
+  .status.disconnected .status-dot { background: var(--red); }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  select {
+    flex: 1 1 180px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.95rem;
+    outline: none;
+    cursor: pointer;
+  }
+  select:focus { border-color: var(--accent); }
+  .quote-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+  .quote-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+  .quote-value {
+    font-size: 2.1rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .quote-value .last-digit {
+    color: var(--digit-hl);
+    text-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
+  }
+  .tick-meta {
+    margin-top: 6px;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .predict-btn {
+    display: block;
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    margin-bottom: 14px;
+    transition: transform 0.12s, opacity 0.15s;
+  }
+  .predict-btn:hover:not(:disabled) { transform: translateY(-1px); }
+  .predict-btn:active:not(:disabled) { transform: translateY(0); }
+  .predict-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .prediction-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+    display: none;
+  }
+  .prediction-panel.visible { display: block; }
+  .pred-title { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+  .pred-digit {
+    font-size: 2.6rem;
+    font-weight: 800;
+    color: var(--digit-hl);
+    line-height: 1;
+    margin-bottom: 10px;
+  }
+  .pred-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 12px;
+    font-size: 0.85rem;
+  }
+  .pred-stats div { color: var(--muted); }
+  .pred-stats strong { color: var(--text); font-weight: 600; }
+  .result-badge {
+    margin-top: 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-align: center;
+  }
+  .result-badge.match { background: rgba(34, 197, 94, 0.15); color: var(--green); }
+  .result-badge.miss { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+  .result-badge.pending { background: rgba(234, 179, 8, 0.12); color: var(--yellow); }
+  .stats-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .stat-box {
+    flex: 1 1 100px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+  }
+  .stat-box .num { font-size: 1.35rem; font-weight: 700; }
+  .stat-box .lbl { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px; }
+  .section-title {
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+  }
+  .freq-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .freq-cell {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .freq-cell .d { font-weight: 700; font-size: 1.1rem; margin-bottom: 4px; }
+  .freq-cell .bar-wrap {
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 4px;
+  }
+  .freq-cell .bar {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 3px;
+    width: 0%;
+    transition: width 0.35s ease;
+  }
+  .freq-cell .pct { font-size: 0.7rem; color: var(--muted); }
+  .tape-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .tape {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .tape-digit {
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface2);
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  .log-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  .log-entry {
+    font-size: 0.8rem;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .log-entry:last-child { border-bottom: none; }
+  .log-entry .tag.match { color: var(--green); }
+  .log-entry .tag.miss { color: var(--red); }
+  .disclaimer {
+    margin-top: 22px;
+    padding: 12px 14px;
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    border-radius: 10px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .disclaimer strong { color: #fca5a5; }
+  @media (max-width: 420px) {
+    .quote-value { font-size: 1.75rem; }
+    .freq-grid { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .pred-stats { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <header class="top">
-    <div class="brand"><div class="logo">M</div><div><h1>Matchpulse</h1><p>Live synthetic indices · educational digit analytics</p></div></div>
-    <div id="status" class="status"><i class="dot"></i><span id="statusText">Connecting</span></div>
+<div class="app">
+  <header>
+    <div class="logo">Match<span>pulse</span></div>
+    <div class="status connecting" id="status">
+      <span class="status-dot"></span>
+      <span id="statusText">Connecting</span>
+    </div>
   </header>
 
-  <section class="grid">
-    <div class="panel market">
-      <label for="market">Market</label>
-      <select id="market">
-        <option value="1HZ10V">Volatility 10 (1s) Index</option>
-        <option value="1HZ15V">Volatility 15 (1s) Index</option>
-        <option value="R_25">Volatility 25 Index</option>
-        <option value="R_50">Volatility 50 Index</option>
-        <option value="R_75">Volatility 75 Index</option>
-        <option value="R_100" selected>Volatility 100 Index</option>
-      </select>
-      <button id="reconnect" type="button">Reconnect feed</button>
-    </div>
+  <div class="controls">
+    <select id="marketSelect" aria-label="Select market">
+      <option value="1HZ10V">Volatility 10 (1s) Index</option>
+      <option value="1HZ15V">Volatility 15 (1s) Index</option>
+      <option value="R_25">Volatility 25 Index</option>
+      <option value="R_50">Volatility 50 Index</option>
+      <option value="R_75">Volatility 75 Index</option>
+      <option value="R_100" selected>Volatility 100 Index</option>
+    </select>
+  </div>
 
-    <div class="panel quote">
-      <h2 class="section-title">Live quote</h2>
-      <div id="quote" class="price">Waiting for market data…</div>
-      <div class="quote-foot"><span>Last digit: <strong id="lastDigit">—</strong></span><span>Ticks received: <strong id="tickCount">0</strong></span><span>Precision: <strong id="precision">—</strong></span></div>
-    </div>
+  <div class="quote-card">
+    <div class="quote-label">Live Quote</div>
+    <div class="quote-value" id="quoteDisplay">—</div>
+    <div class="tick-meta">Ticks received: <span id="tickCount">0</span></div>
+  </div>
 
-    <div class="panel stats">
-      <h2 class="section-title">Session overview</h2>
-      <div class="statrow">
-        <div class="statbox"><span>Ticks in sample</span><strong id="sampleCount">0</strong></div>
-        <div class="statbox"><span>Most frequent digit</span><strong id="topDigit">—</strong></div>
-        <div class="statbox"><span>Market</span><strong id="marketShort">R_100</strong></div>
-        <div class="statbox"><span>Feed</span><strong id="feedState">Idle</strong></div>
-      </div>
-    </div>
+  <button class="predict-btn" id="predictBtn" disabled>PREDICT NEXT DIGIT</button>
 
-    <div class="panel predict-panel">
-      <h2 class="section-title">Statistical next-digit estimator</h2>
-      <button id="predictBtn" class="predict-btn" type="button" disabled>PREDICT NEXT DIGIT</button>
-      <div id="estCard" class="est-card">
-        <div class="est-top">
-          <div class="est-main">
-            <div id="estDigit" class="est-badge">—</div>
-            <div class="est-info">
-              <div>Estimated Next Digit: <strong id="estLabel">—</strong></div>
-              <div>Historical Freq: <strong id="estFreq">—</strong> · Model Est: <strong id="estProb">—</strong></div>
-              <div>Uncertainty (SE): <strong id="estErr">—</strong></div>
-            </div>
-          </div>
-          <span id="estPill" class="pill">Waiting for next tick…</span>
-        </div>
-        <div class="perf-bar">
-          <div class="perf-item"><b id="perfTotal">0</b><span>Evaluated</span></div>
-          <div class="perf-item"><b id="perfHits">0</b><span>Matches</span></div>
-          <div class="perf-item"><b id="perfRate">0.0%</b><span>Hit Rate</span></div>
-        </div>
-        <div id="perfLog" class="log-list"></div>
-      </div>
+  <div class="prediction-panel" id="predictionPanel">
+    <div class="pred-title">Estimated Next Digit</div>
+    <div class="pred-digit" id="predDigit">—</div>
+    <div class="pred-stats">
+      <div>Historical freq: <strong id="predHist">—</strong></div>
+      <div>Model probability: <strong id="predProb">—</strong></div>
+      <div>Standard error: <strong id="predSE">—</strong></div>
+      <div>Based on: <strong id="predN">—</strong> ticks</div>
     </div>
+    <div class="result-badge pending" id="resultBadge">Waiting for next tick…</div>
+  </div>
 
-    <div class="panel history">
-      <h2 class="section-title">Digit frequency · latest 100 ticks</h2>
-      <div id="digitGrid" class="digit-grid"></div>
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="num" id="totalPreds">0</div>
+      <div class="lbl">Predictions</div>
     </div>
+    <div class="stat-box">
+      <div class="num" id="exactMatches">0</div>
+      <div class="lbl">Exact Matches</div>
+    </div>
+    <div class="stat-box">
+      <div class="num" id="hitRate">—</div>
+      <div class="lbl">Hit Rate</div>
+    </div>
+  </div>
 
-    <div class="panel tape-panel">
-      <h2 class="section-title">Recent last digits · newest first</h2>
-      <div id="tape" class="tape"><span style="color:var(--muted);font-size:12px">Waiting for ticks…</span></div>
-    </div>
+  <div class="section-title">Digit Frequency (last 100)</div>
+  <div class="freq-grid" id="freqGrid"></div>
 
-    <div class="panel note">
-      <strong>Educational-use notice:</strong> This dashboard analyzes live synthetic index tick data and computes descriptive statistical estimates for educational testing only. Synthetic indices are unpredictable; past digit frequencies do not guarantee future outcomes. No real-money trades are executed.
-    </div>
-  </section>
-  <div class="footer">Matchpulse · Public market-data connection · Educational demo analytics</div>
-</main>
+  <div class="section-title">Recent Last Digits</div>
+  <div class="tape-wrap">
+    <div class="tape" id="digitTape"></div>
+  </div>
+
+  <div class="section-title">Prediction Log</div>
+  <div class="log-section" id="predLog">
+    <div style="color:var(--muted);font-size:0.8rem;">No predictions yet.</div>
+  </div>
+
+  <div class="disclaimer">
+    <strong>Educational / Demo Only.</strong> Matchpulse is a pure analytics tool for studying digit distributions on Deriv synthetic indices. Synthetic indices are designed to be unpredictable; past frequencies do not imply future results. No real-money trades are placed or recommended by this application. Use at your own risk for learning purposes only.
+  </div>
+</div>
+
 <script>
-(() => {
+(function () {
   "use strict";
-  const API_URL = atob("d3NzOi8vd3MuZGVyaXZ3cy5jb20vd2Vic29ja2V0cy92Mz9hcHBfaWQ9") + "1089";
-  const $ = id => document.getElementById(id);
-  const market = $("market");
-  let socket = null, reconnectTimer = null, reconnectDelay = 1000;
-  let intentionalClose = false, ticks = [], totalTicks = 0, currentSymbol = market.value;
-  let pipSize = null, lastQuote = null, requestId = 0;
-  let pendingEst = null, evalHistory = [];
 
-  function setStatus(state, label) {
-    $("status").className = "status " + (state === "live" ? "live" : state === "off" ? "off" : "");
-    $("statusText").textContent = label;
-    $("feedState").textContent = label;
+  const WS_URL = "wss://ws.derivws.com/websockets/v3?app_id=1089";
+  const HISTORY_COUNT = 100;
+  const RECENT_WINDOW = 25;
+  const RECONNECT_BASE_MS = 1200;
+  const RECONNECT_MAX_MS = 15000;
+
+  // DOM
+  const statusEl = document.getElementById("status");
+  const statusText = document.getElementById("statusText");
+  const marketSelect = document.getElementById("marketSelect");
+  const quoteDisplay = document.getElementById("quoteDisplay");
+  const tickCountEl = document.getElementById("tickCount");
+  const predictBtn = document.getElementById("predictBtn");
+  const predictionPanel = document.getElementById("predictionPanel");
+  const predDigitEl = document.getElementById("predDigit");
+  const predHistEl = document.getElementById("predHist");
+  const predProbEl = document.getElementById("predProb");
+  const predSEEl = document.getElementById("predSE");
+  const predNEl = document.getElementById("predN");
+  const resultBadge = document.getElementById("resultBadge");
+  const totalPredsEl = document.getElementById("totalPreds");
+  const exactMatchesEl = document.getElementById("exactMatches");
+  const hitRateEl = document.getElementById("hitRate");
+  const freqGrid = document.getElementById("freqGrid");
+  const digitTape = document.getElementById("digitTape");
+  const predLog = document.getElementById("predLog");
+
+  // State
+  let ws = null;
+  let reconnectAttempt = 0;
+  let reconnectTimer = null;
+  let intentionalClose = false;
+  let currentSymbol = marketSelect.value;
+  let subscriptionId = null;
+  let historyReqId = null;
+  let pipSize = 2;
+  let digits = [];          // newest at end
+  let tickCount = 0;
+  let pendingPrediction = null; // { digit, histPct, modelP, se, n, ts }
+  let predictions = [];     // evaluated only
+  let totalPreds = 0;
+  let exactMatches = 0;
+
+  // ---------- UI helpers ----------
+  function setStatus(state, text) {
+    statusEl.className = "status " + state;
+    statusText.textContent = text;
   }
-  function send(payload) {
-    if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(payload));
-  }
-  function precisionFromPip(pip) {
-    if (Number.isInteger(pip) && pip >= 0 && pip <= 12) return pip;
-    return 2;
-  }
-  function inferDecimals(prices) {
-    let maxD = 2;
-    for (let i = 0; i < prices.length; i++) {
-      const p = String(prices[i]).split(".");
-      if (p[1] && p[1].length > maxD) maxD = p[1].length;
+
+  function formatQuote(quote, lastDigit) {
+    const s = String(quote);
+    if (s.includes(".")) {
+      const parts = s.split(".");
+      const intPart = parts[0];
+      const dec = parts[1] || "";
+      if (dec.length === 0) return intPart + '.<span class="last-digit">' + lastDigit + "</span>";
+      const head = dec.slice(0, -1);
+      return intPart + "." + head + '<span class="last-digit">' + lastDigit + "</span>";
     }
-    return maxD;
+    return s.slice(0, -1) + '<span class="last-digit">' + lastDigit + "</span>";
   }
-  function extractDigit(quote, precision) {
-    const fixed = Number(quote).toFixed(precision);
-    const digits = fixed.replace(/\D/g, "");
-    return Number(digits.slice(-1));
+
+  function extractLastDigit(quote, pips) {
+    // Preserve exact decimal places so trailing zeros are not lost
+    const factor = Math.pow(10, pips);
+    const scaled = Math.round(Number(quote) * factor);
+    return Math.abs(scaled) % 10;
   }
-  function formatQuote(quote, precision) {
-    return Number(quote).toFixed(precision);
-  }
-  function computeEstimates() {
-    const n = ticks.length;
-    const counts = Array(10).fill(0);
-    ticks.forEach(d => { if (d >= 0 && d <= 9) counts[d]++; });
-    const recent = ticks.slice(-25);
-    const rCounts = Array(10).fill(0);
-    recent.forEach(d => { if (d >= 0 && d <= 9) rCounts[d]++; });
-    let sum = 0;
-    const list = [];
-    for (let d = 0; d <= 9; d++) {
-      const freq = n > 0 ? counts[d] / n : 0.1;
-      const smooth = (counts[d] + 1) / (n + 10);
-      const rRate = recent.length > 0 ? rCounts[d] / recent.length : 0.1;
-      const prob = (0.7 * smooth) + (0.3 * rRate);
-      const se = n > 0 ? Math.sqrt((freq * (1 - freq)) / n) : 0.095;
-      sum += prob;
-      list.push({ digit: d, count: counts[d], freq: freq, prob: prob, se: se });
+
+  function renderFreqGrid() {
+    const counts = new Array(10).fill(0);
+    digits.forEach(d => counts[d]++);
+    const total = digits.length || 1;
+    let html = "";
+    for (let i = 0; i < 10; i++) {
+      const pct = (counts[i] / total) * 100;
+      html += `<div class="freq-cell">
+        <div class="d">${i}</div>
+        <div class="bar-wrap"><div class="bar" style="width:${pct.toFixed(1)}%"></div></div>
+        <div class="pct">${pct.toFixed(1)}%</div>
+      </div>`;
     }
-    list.forEach(item => { item.prob = item.prob / sum; });
-    return list;
+    freqGrid.innerHTML = html;
   }
-  function handleHistory(data) {
-    const history = data.history;
-    if (!history || !Array.isArray(history.prices)) return;
-    if (typeof data.pip_size === "number") pipSize = data.pip_size;
-    else if (pipSize === null) pipSize = inferDecimals(history.prices);
-    const precision = precisionFromPip(pipSize);
-    ticks = history.prices.map(price => extractDigit(price, precision)).slice(-100);
-    if (history.prices.length) lastQuote = history.prices[history.prices.length - 1];
-    $("predictBtn").disabled = ticks.length < 10;
-    render();
+
+  function renderTape() {
+    const recent = digits.slice(-40);
+    digitTape.innerHTML = recent.map(d => `<div class="tape-digit">${d}</div>`).join("");
+    digitTape.scrollLeft = digitTape.scrollWidth;
   }
-  function handleTick(tick) {
-    if (!tick || tick.symbol !== currentSymbol) return;
-    if (typeof tick.pip_size === "number") pipSize = tick.pip_size;
-    const precision = precisionFromPip(pipSize);
-    lastQuote = tick.quote;
-    const digit = extractDigit(tick.quote, precision);
-    if (pendingEst && !pendingEst.resolved) {
-      pendingEst.resolved = true;
-      const isHit = pendingEst.digit === digit;
-      $("estPill").className = "pill " + (isHit ? "hit" : "miss");
-      $("estPill").textContent = "Actual: " + digit + (isHit ? " (Match)" : " (Miss)");
-      evalHistory.unshift({
-        time: pendingEst.time,
-        symbol: pendingEst.symbol,
-        est: pendingEst.digit,
-        actual: digit,
-        hit: isHit
-      });
-      renderPerf();
-    }
-    ticks.push(digit);
-    if (ticks.length > 100) ticks.shift();
-    totalTicks++;
-    $("predictBtn").disabled = ticks.length < 10;
-    render();
+
+  function updateStats() {
+    totalPredsEl.textContent = totalPreds;
+    exactMatchesEl.textContent = exactMatches;
+    hitRateEl.textContent = totalPreds ? ((exactMatches / totalPreds) * 100).toFixed(1) + "%" : "—";
   }
-  function renderPerf() {
-    const total = evalHistory.length;
-    const hits = evalHistory.filter(x => x.hit).length;
-    const rate = total ? ((hits / total) * 100).toFixed(1) : "0.0";
-    $("perfTotal").textContent = total;
-    $("perfHits").textContent = hits;
-    $("perfRate").textContent = rate + "%";
-    $("perfLog").innerHTML = evalHistory.slice(0, 20).map(item =>
-      `<div class="log-row"><span>${item.time} · ${item.symbol}</span><span>Est: <strong>${item.est}</strong> | Actual: <strong>${item.actual}</strong></span><strong style="color:${item.hit ? "var(--green)" : "var(--red)"}">${item.hit ? "MATCH" : "MISS"}</strong></div>`
-    ).join("");
+
+  function addLogEntry(pred, actual, match) {
+    if (predLog.querySelector("div[style]")) predLog.innerHTML = "";
+    const entry = document.createElement("div");
+    entry.className = "log-entry";
+    const time = new Date(pred.ts).toLocaleTimeString();
+    entry.innerHTML = `<span>\( {time} → predicted <strong> \){pred.digit}</strong>, got <strong>${actual}</strong></span>
+      <span class="tag \( {match ? "match" : "miss"}"> \){match ? "MATCH" : "MISS"}</span>`;
+    predLog.insertBefore(entry, predLog.firstChild);
   }
-  function render() {
-    const precision = precisionFromPip(pipSize);
-    $("quote").innerHTML = lastQuote === null ? "Waiting for market data…" :
-      `${formatQuote(lastQuote, precision).slice(0, -1)}<span class="last-digit">${formatQuote(lastQuote, precision).slice(-1)}</span>`;
-    $("lastDigit").textContent = ticks.length ? ticks[ticks.length - 1] : "—";
-    $("tickCount").textContent = totalTicks.toLocaleString();
-    $("precision").textContent = pipSize === null ? "—" : precision + " decimals";
-    $("sampleCount").textContent = ticks.length;
-    $("marketShort").textContent = currentSymbol;
-    const estimates = computeEstimates();
-    let best = estimates[0];
-    estimates.forEach(e => { if (e.prob > best.prob) best = e; });
-    const counts = estimates.map(e => e.count);
-    const top = counts.indexOf(Math.max(...counts));
-    $("topDigit").textContent = ticks.length ? `${top} · ${((counts[top] / ticks.length) * 100).toFixed(1)}%` : "—";
-    $("digitGrid").innerHTML = estimates.map(e => {
-      const pct = ticks.length ? e.freq * 100 : 0;
-      const isTop = ticks.length >= 10 && e.digit === best.digit;
-      return `<div class="digit${isTop ? " best" : ""}"><div class="digit-head"><b>${e.digit}</b><span>${pct.toFixed(1)}%</span></div><div class="track"><div class="bar" style="width:${pct}%"></div></div><div style="font-size:10px;color:var(--muted);margin-top:5px">${e.count} ticks</div></div>`;
-    }).join("");
-    $("tape").innerHTML = ticks.length ? [...ticks].reverse().map((d, i) => `<span class="chip" title="${i === 0 ? "Most recent" : "Earlier"}">${d}</span>`).join("") : '<span style="color:var(--muted);font-size:12px">Waiting for ticks…</span>';
-  }
-  $("predictBtn").addEventListener("click", () => {
-    if (ticks.length < 10) return;
-    const estimates = computeEstimates();
-    let best = estimates[0];
-    estimates.forEach(e => { if (e.prob > best.prob) best = e; });
-    pendingEst = {
-      symbol: currentSymbol,
-      digit: best.digit,
-      resolved: false,
-      time: new Date().toLocaleTimeString()
+
+  // ---------- Prediction model ----------
+  function computePrediction() {
+    if (digits.length < 10) return null;
+
+    const n = digits.length;
+    const counts = new Array(10).fill(0);
+    digits.forEach(d => counts[d]++);
+
+    // Laplace (add-one) smoothing on full history
+    const laplace = counts.map(c => (c + 1) / (n + 10));
+
+    // Recent empirical frequencies (last RECENT_WINDOW)
+    const recent = digits.slice(-RECENT_WINDOW);
+    const rCounts = new Array(10).fill(0);
+    recent.forEach(d => rCounts[d]++);
+    const rN = recent.length || 1;
+    const recentFreq = rCounts.map(c => c / rN);
+
+    // Blend: 65 % Laplace history + 35 % recent window
+    const blend = laplace.map((p, i) => 0.65 * p + 0.35 * recentFreq[i]);
+
+    // Choose top digit
+    let best = 0;
+    for (let i = 1; i < 10; i++) if (blend[i] > blend[best]) best = i;
+
+    const modelP = blend[best];
+    const histPct = (counts[best] / n) * 100;
+    const se = Math.sqrt(modelP * (1 - modelP) / n);
+
+    return {
+      digit: best,
+      histPct,
+      modelP,
+      se,
+      n,
+      ts: Date.now()
     };
-    $("estDigit").textContent = best.digit;
-    $("estLabel").textContent = best.digit;
-    $("estFreq").textContent = (best.freq * 100).toFixed(1) + "%";
-    $("estProb").textContent = (best.prob * 100).toFixed(1) + "%";
-    $("estErr").textContent = "±" + (best.se * 100).toFixed(1) + "%";
-    $("estPill").className = "pill";
-    $("estPill").textContent = "Waiting for next tick…";
-    $("estCard").classList.add("show");
-  });
-  function subscribe() {
-    if (!socket || socket.readyState !== WebSocket.OPEN) return;
-    send({ticks_history: currentSymbol, count: 100, end: "latest", style: "ticks", req_id: ++requestId});
-    send({ticks: currentSymbol, subscribe: 1, req_id: ++requestId});
   }
+
+  function onPredictClick() {
+    if (pendingPrediction || digits.length < 10) return;
+    const pred = computePrediction();
+    if (!pred) return;
+
+    pendingPrediction = pred;
+    predictionPanel.classList.add("visible");
+    predDigitEl.textContent = pred.digit;
+    predHistEl.textContent = pred.histPct.toFixed(1) + "%";
+    predProbEl.textContent = (pred.modelP * 100).toFixed(1) + "%";
+    predSEEl.textContent = "±" + (pred.se * 100).toFixed(2) + "%";
+    predNEl.textContent = pred.n;
+    resultBadge.className = "result-badge pending";
+    resultBadge.textContent = "Waiting for next tick…";
+    predictBtn.disabled = true;
+  }
+
+  function evaluatePending(actualDigit) {
+    if (!pendingPrediction) return;
+    const match = pendingPrediction.digit === actualDigit;
+    totalPreds++;
+    if (match) exactMatches++;
+    predictions.push({ ...pendingPrediction, actual: actualDigit, match });
+    addLogEntry(pendingPrediction, actualDigit, match);
+    updateStats();
+
+    resultBadge.className = "result-badge " + (match ? "match" : "miss");
+    resultBadge.textContent = match ? "MATCH – digit " + actualDigit : "MISS – got " + actualDigit;
+    pendingPrediction = null;
+    predictBtn.disabled = false;
+  }
+
+  // ---------- WebSocket ----------
   function connect() {
-    clearTimeout(reconnectTimer);
+    if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
     intentionalClose = false;
-    if (socket) {
-      try { socket.onclose = null; socket.close(); } catch (_) {}
-    }
     setStatus("connecting", "Connecting");
-    try { socket = new WebSocket(API_URL); }
-    catch (error) { setStatus("off", "Disconnected"); scheduleReconnect(); return; }
-    socket.onopen = () => { reconnectDelay = 1000; setStatus("live", "Live Feed"); subscribe(); };
-    socket.onmessage = event => {
-      let data;
-      try { data = JSON.parse(event.data); } catch (_) { return; }
-      if (data.error) {
-        console.warn("Deriv API:", data.error.message);
-        return;
-      }
-      if (data.msg_type === "history") handleHistory(data);
-      if (data.msg_type === "tick") handleTick(data.tick);
+    ws = new WebSocket(WS_URL);
+
+    ws.onopen = () => {
+      reconnectAttempt = 0;
+      setStatus("live", "Live Feed");
+      requestHistoryAndSubscribe();
     };
-    socket.onerror = () => setStatus("off", "Disconnected");
-    socket.onclose = () => {
-      setStatus("off", "Disconnected");
+
+    ws.onmessage = (ev) => {
+      let msg;
+      try { msg = JSON.parse(ev.data); } catch (_) { return; }
+      handleMessage(msg);
+    };
+
+    ws.onclose = () => {
+      setStatus("disconnected", "Disconnected");
+      subscriptionId = null;
       if (!intentionalClose) scheduleReconnect();
     };
+
+    ws.onerror = () => {
+      // onclose will fire afterwards
+    };
   }
+
   function scheduleReconnect() {
-    clearTimeout(reconnectTimer);
-    reconnectTimer = setTimeout(connect, reconnectDelay);
-    reconnectDelay = Math.min(reconnectDelay * 2, 30000);
+    if (reconnectTimer) clearTimeout(reconnectTimer);
+    const delay = Math.min(RECONNECT_BASE_MS * Math.pow(1.6, reconnectAttempt), RECONNECT_MAX_MS);
+    reconnectAttempt++;
+    setStatus("connecting", "Reconnecting…");
+    reconnectTimer = setTimeout(connect, delay);
   }
+
+  function send(obj) {
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify(obj));
+    }
+  }
+
+  function requestHistoryAndSubscribe() {
+    // Forget previous subscription if any
+    if (subscriptionId) {
+      send({ forget: subscriptionId });
+      subscriptionId = null;
+    }
+
+    historyReqId = Math.floor(Math.random() * 1e9);
+    send({
+      ticks_history: currentSymbol,
+      adjust_start_time: 1,
+      count: HISTORY_COUNT,
+      end: "latest",
+      start: 1,
+      style: "ticks",
+      req_id: historyReqId
+    });
+
+    send({
+      ticks: currentSymbol,
+      subscribe: 1
+    });
+  }
+
+  function handleMessage(msg) {
+    if (msg.error) {
+      console.warn("API error", msg.error);
+      return;
+    }
+
+    // History response
+    if (msg.msg_type === "history" && msg.req_id === historyReqId && msg.history) {
+      const prices = msg.history.prices || [];
+      pipSize = msg.pip_size != null ? msg.pip_size : 2;
+      digits = prices.map(p => extractLastDigit(p, pipSize));
+      tickCount = digits.length;
+      tickCountEl.textContent = tickCount;
+      if (prices.length) {
+        const lastQ = prices[prices.length - 1];
+        const ld = digits[digits.length - 1];
+        quoteDisplay.innerHTML = formatQuote(Number(lastQ).toFixed(pipSize), ld);
+      }
+      renderFreqGrid();
+      renderTape();
+      predictBtn.disabled = digits.length < 10 || !!pendingPrediction;
+      return;
+    }
+
+    // Live tick
+    if (msg.msg_type === "tick" && msg.tick) {
+      const t = msg.tick;
+      if (t.symbol !== currentSymbol) return;
+      if (t.id) subscriptionId = t.id;
+      if (t.pip_size != null) pipSize = t.pip_size;
+
+      const quote = t.quote;
+      const lastDigit = extractLastDigit(quote, pipSize);
+
+      digits.push(lastDigit);
+      if (digits.length > HISTORY_COUNT) digits.shift();
+      tickCount++;
+      tickCountEl.textContent = tickCount;
+      quoteDisplay.innerHTML = formatQuote(Number(quote).toFixed(pipSize), lastDigit);
+
+      renderFreqGrid();
+      renderTape();
+
+      if (pendingPrediction) {
+        evaluatePending(lastDigit);
+      } else {
+        predictBtn.disabled = digits.length < 10;
+      }
+    }
+  }
+
   function changeMarket() {
-    currentSymbol = market.value;
-    ticks = []; totalTicks = 0; lastQuote = null; pipSize = null; pendingEst = null;
-    $("estCard").classList.remove("show");
-    $("predictBtn").disabled = true;
-    $("quote").textContent = "Loading market data…";
-    render();
-    if (socket && socket.readyState === WebSocket.OPEN) {
-      send({forget_all: "ticks"});
-      subscribe();
-    } else connect();
+    currentSymbol = marketSelect.value;
+    digits = [];
+    tickCount = 0;
+    tickCountEl.textContent = "0";
+    quoteDisplay.textContent = "—";
+    pendingPrediction = null;
+    predictionPanel.classList.remove("visible");
+    predictBtn.disabled = true;
+    renderFreqGrid();
+    renderTape();
+
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      requestHistoryAndSubscribe();
+    } else {
+      connect();
+    }
   }
-  market.addEventListener("change", changeMarket);
-  $("reconnect").addEventListener("click", connect);
-  window.addEventListener("online", () => { if (!socket || socket.readyState !== WebSocket.OPEN) connect(); });
-  window.addEventListener("offline", () => setStatus("off", "Disconnected"));
-  render();
+
+  // ---------- Init ----------
+  renderFreqGrid();
+  updateStats();
+
+  marketSelect.addEventListener("change", changeMarket);
+  predictBtn.addEventListener("click", onPredictClick);
+
   connect();
+
+  // Clean up on page unload
+  window.addEventListener("beforeunload", () => {
+    intentionalClose = true;
+    if (ws) ws.close();
+  });
 })();
 </script>
 </body>
