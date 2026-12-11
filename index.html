@@ -228,9 +228,10 @@
   const SUPABASE_KEY = "sb_publishable_cus_TAMjbQObk8FngiGbNg_Vo11jqbS";
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const ENDPOINTS = [
-    "wss://" + "ws.derivws" + ".com/websockets/v3?app_id=1089",
-    "wss://" + "ws.binaryws" + ".com/websockets/v3?app_id=1089"
+      const APP_ID = "35d1J3nmqDuhQYbQetAGQ";
+  const ENDPOINTS = [
+    "wss://" + "ws.derivws" + ".com/websockets/v3?app_id=" + APP_ID,
+    "wss://" + "ws.binaryws" + ".com/websockets/v3?app_id=" + APP_ID
   ];
   
   let endpointIdx = 0;
