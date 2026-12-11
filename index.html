@@ -468,8 +468,10 @@
     const entry = document.createElement("div");
     entry.className = "log-entry";
     const time = new Date(pred.ts).toLocaleTimeString();
-    entry.innerHTML = `<span>\( {time} → predicted <strong> \){pred.digit}</strong>, got <strong>${actual}</strong></span>
-      <span class="tag \( {match ? "match" : "miss"}"> \){match ? "MATCH" : "MISS"}</span>`;
+        entry.innerHTML = `<span>${time} → predicted <strong>${pred.digit}</strong>, got <strong>${actual}</strong></span>
+      <span class="tag ${match ? "match" : "miss"}">${match ? "MATCH" : "MISS"}</span>`;
+
+
     predLog.insertBefore(entry, predLog.firstChild);
   }
 
