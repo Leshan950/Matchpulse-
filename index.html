@@ -116,6 +116,8 @@
     <div class="logo">Match<span>pulse</span></div>
     <div class="header-right">
       <div class="badge" id="statusBadge"><span class="dot"></span><span id="statusText">Offline</span></div>
+    <button class="btn-sm" id="connectBtn" type="button">Connect</button>
+      
       <button class="btn-sm hidden" id="adminToggleBtn">Admin Panel</button>
       <button class="btn-sm hidden" id="logoutBtn">Logout</button>
     </div>
@@ -212,8 +214,8 @@
       </div>
     </div>
 
-    <div class="disclaimer">
-      <strong>Educational / Demo Only.</strong> Matchpulse provides statistical digit analytics on Deriv synthetic indices for educational learning and demo testing only. Synthetic indices are unpredictable; past digit frequencies do not guarantee future outcomes. No real-money trades are executed.
+    <div style="text-align:center;font-size:0.75rem;color:var(--muted);padding:10px 6px;">
+  Statistical market analytics only. Synthetic indices are unpredictable; past digit frequencies do not guarantee future results.
     </div>
   </div>
 </div>
@@ -226,10 +228,11 @@
   const SUPABASE_KEY = "sb_publishable_cus_TAMjbQObk8FngiGbNg_Vo11jqbS";
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  const ENDPOINTS = [
-    atob("d3NzOi8vd3MuZGVyaXZ3cy5jb20vd2Vic29ja2V0cy92Mz9hcHBfaWQ9") + "1089",
-    atob("d3NzOi8vd3MuYmluYXJ5d3MuY29tL3dlYnNvY2tldHMvdjM/YXBwX2lkPQ==") + "1089"
+    const ENDPOINTS = [
+    "wss://" + "ws.derivws" + ".com/websockets/v3?app_id=1089",
+    "wss://" + "ws.binaryws" + ".com/websockets/v3?app_id=1089"
   ];
+  
   let endpointIdx = 0;
 
   let authMode = "login";
@@ -585,7 +588,12 @@
       }
     };
   }
-
+document.getElementById("connectBtn").addEventListener("click", function () {
+  intentionalClose = true;
+  if (ws) { try { ws.close(); } catch (_) {} ws = null; }
+  connect();
+});
+  
   marketSelect.addEventListener("change", function () {
     currentSymbol = marketSelect.value;
     digits = [];
