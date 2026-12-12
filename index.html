@@ -543,19 +543,35 @@
     send({ ticks: currentSymbol, subscribe: 1 });
   }
 
-  function connect() {
+    function connect() {
     if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
     intentionalClose = false;
-    setStatus("", "Connecting...");
-    const url = ENDPOINTS[endpointIdx % ENDPOINTS.length];
+    const idx = endpointIdx % ENDPOINTS.length;
+    const url = ENDPOINTS[idx];
     endpointIdx++;
-    ws = new WebSocket(url);
-    ws.onopen = function () { reconnectAttempt = 0; setStatus("live", "Live Feed"); subscribeMarket(); };
+    setStatus("", "Trying #" + (idx + 1) + "...");
+    try {
+      ws = new WebSocket(url);
+    } catch (e) {
+      setStatus("off", "Err: " + e.message);
+      return;
+    }
+    const timer = setTimeout(function () {
+      if (ws && ws.readyState !== WebSocket.OPEN) {
+        setStatus("off", "Timeout #" + (idx + 1));
+        try { ws.close(); } catch (_) {}
+      }
+    }, 4000);
+    ws.onopen = function () {
+      clearTimeout(timer);
+      reconnectAttempt = 0;
+      setStatus("live", "Live Feed");
+      subscribeMarket();
+    };
     ws.onmessage = function (ev) {
       let msg;
-     try { msg = JSON.parse(ev.data); } catch (_) { return; }
-         if (msg.error) { setStatus("off", msg.error.message); return; }
-      
+      try { msg = JSON.parse(ev.data); } catch (_) { return; }
+      if (msg.error) { setStatus("off", msg.error.message); return; }
       if (msg.msg_type === "history" && msg.req_id === historyReqId && msg.history) {
         const prices = msg.history.prices || [];
         pipSize = msg.pip_size != null ? msg.pip_size : 2;
@@ -583,20 +599,25 @@
         else predictBtn.disabled = digits.length < 10;
       }
     };
-    ws.onclose = function () {
-      setStatus("off", "Reconnecting...");
+    ws.onerror = function () {
+      clearTimeout(timer);
+      setStatus("off", "Error #" + (idx + 1));
+    };
+    ws.onclose = function (ev) {
+      clearTimeout(timer);
+      setStatus("off", "Closed " + ev.code + " (#" + (idx + 1) + ")");
       subscriptionId = null;
       if (!intentionalClose) {
         clearTimeout(reconnectTimer);
-        reconnectTimer = setTimeout(connect, Math.min(1500 * Math.pow(1.5, reconnectAttempt++), 15000));
+        reconnectTimer = setTimeout(connect, 1500);
       }
     };
-  }
-document.getElementById("connectBtn").addEventListener("click", function () {
-  intentionalClose = true;
-  if (ws) { try { ws.close(); } catch (_) {} ws = null; }
-  connect();
-});
+    }
+    document.getElementById("connectBtn").addEventListener("click", function () {
+    intentionalClose = true;
+    if (ws) { try { ws.close(); } catch (_) {} ws = null; }
+    connect();
+  });
   
   marketSelect.addEventListener("change", function () {
     currentSymbol = marketSelect.value;
