@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Matchpulse — Deriv Synthetic Indices Digit Analytics</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: #131926;
+      --surface-2: #1c2436;
+      --border: #2a344a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --amber: #f59e0b;
+      --amber-glow: rgba(245, 158, 11, 0.18);
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.15);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.15);
+      --blue: #3b82f6;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .hidden { display: none !important; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.3px;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .status-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      max-width: 175px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .status-pill.live {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: var(--green);
+    }
+    .status-pill.trying {
+      background: var(--amber-glow);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+    .status-pill.error {
+      background: var(--red-bg);
+      border-color: var(--red);
+      color: var(--red);
+    }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.78rem;
+      padding: 6px 10px;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--amber);
+      color: #0b0f19;
+      border-color: var(--amber);
+      font-weight: 700;
+    }
+    .btn-green {
+      background: var(--green);
+      color: #052e16;
+      border-color: var(--green);
+      font-weight: 700;
+    }
+    .btn-red {
+      background: var(--red-bg);
+      color: var(--red);
+      border-color: var(--red);
+    }
+    main {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .card-title {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .auth-box {
+      max-width: 400px;
+      margin: 28px auto;
+      width: 100%;
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .auth-tab {
+      padding: 9px;
+      text-align: center;
+      background: var(--surface-2);
+      border-radius: 8px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .auth-tab.active {
+      background: var(--amber);
+      color: #0b0f19;
+      border-color: var(--amber);
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+    label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--amber); }
+    .alert {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+    .alert-error { background: var(--red-bg); border: 1px solid var(--red); color: #fca5a5; }
+    .alert-success { background: var(--green-bg); border: 1px solid var(--green); color: #6ee7b7; }
+    .paywall-card {
+      max-width: 440px;
+      margin: 28px auto;
+      text-align: center;
+      padding: 24px 18px;
+    }
+    .price-tag {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--amber);
+      margin: 8px 0;
+    }
+    .appid-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      align-items: center;
+    }
+    .appid-row input {
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      flex: 1;
+    }
+    .appid-row button {
+      padding: 7px 10px;
+      font-size: 0.76rem;
+      white-space: nowrap;
+    }
+    .quote-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .quote-price {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+    .last-digit-highlight {
+      color: #0b0f19;
+      background: var(--amber);
+      padding: 1px 7px;
+      border-radius: 6px;
+      margin-left: 2px;
+    }
+    .tick-counter {
+      text-align: right;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .tick-counter strong {
+      display: block;
+      font-size: 1.15rem;
+      color: var(--text);
+    }
+    .predict-btn {
+      width: 100%;
+      padding: 14px;
+      font-size: 0.98rem;
+      letter-spacing: 0.4px;
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25);
+    }
+    .prediction-result {
+      margin-top: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--amber);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+    .pred-digit-badge {
+      width: 58px;
+      height: 58px;
+      border-radius: 12px;
+      background: var(--amber);
+      color: #0b0f19;
+      font-size: 2rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pred-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      font-size: 0.78rem;
+    }
+    .pred-metrics div span { color: var(--muted); display: block; font-size: 0.7rem; }
+    .pred-metrics div strong { color: var(--text); font-size: 0.88rem; }
+    .pending-banner {
+      grid-column: 1 / -1;
+      font-size: 0.76rem;
+      color: var(--amber);
+      background: var(--amber-glow);
+      padding: 6px 8px;
+      border-radius: 6px;
+      text-align: center;
+      font-weight: 600;
+    }
+    .eval-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px;
+      text-align: center;
+    }
+    .stat-box span { font-size: 0.68rem; color: var(--muted); display: block; }
+    .stat-box strong { font-size: 1.05rem; color: var(--text); }
+    .eval-log {
+      max-height: 150px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      padding: 7px 10px;
+      background: var(--bg);
+      border-radius: 7px;
+      border: 1px solid var(--border);
+    }
+    .badge-match { background: var(--green-bg); color: var(--green); padding: 2px 7px; border-radius: 5px; font-weight: 700; font-size: 0.72rem; }
+    .badge-miss { background: var(--red-bg); color: var(--red); padding: 2px 7px; border-radius: 5px; font-weight: 700; font-size: 0.72rem; }
+    .freq-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+    .freq-cell {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .freq-cell.hot { border-color: var(--green); box-shadow: inset 0 0 10px var(--green-bg); }
+    .freq-cell.cold { border-color: var(--red); box-shadow: inset 0 0 10px var(--red-bg); }
+    .freq-digit { font-size: 1.1rem; font-weight: 800; }
+    .freq-pct { font-size: 0.74rem; color: var(--muted); margin: 3px 0 6px; font-weight: 600; }
+    .freq-cell.hot .freq-pct { color: var(--green); }
+    .freq-cell.cold .freq-pct { color: var(--red); }
+    .bar-track {
+      width: 100%;
+      height: 5px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--blue);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+    .freq-cell.hot .bar-fill { background: var(--green); }
+    .freq-cell.cold .bar-fill { background: var(--red); }
+    .digit-tape {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .tape-chip {
+      min-width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+    .tape-chip:first-child {
+      background: var(--amber);
+      color: #0b0f19;
+      border-color: var(--amber);
+    }
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      text-align: left;
+    }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th { background: var(--surface-2); color: var(--muted); font-weight: 700; }
+    footer {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--muted);
+      padding: 12px 14px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>Matchpulse</span>
+    </div>
+    <div class="header-actions" id="headerActions">
+      <span id="wsStatusPill" class="status-pill hidden">Disconnected</span>
+      <button id="manualConnectBtn" class="hidden" onclick="connectDeriv(true)">Connect</button>
+      <button id="adminToggleBtn" class="btn-primary hidden" onclick="toggleAdminPanel()">Admin Panel</button>
+      <button id="logoutBtn" class="hidden" onclick="handleLogout()">Logout</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="authSection" class="card auth-box">
+      <div class="auth-tabs">
+        <button type="button" id="tabLogin" class="auth-tab active" onclick="switchAuthMode('login')">Login</button>
+        <button type="button" id="tabRegister" class="auth-tab" onclick="switchAuthMode('register')">Register</button>
+      </div>
+      <div id="authAlert" class="alert hidden"></div>
+      <form id="authForm" onsubmit="handleAuthSubmit(event)">
+        <div class="form-group">
+          <label for="authEmail">Email Address</label>
+          <input type="email" id="authEmail" required placeholder="you@example.com" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="authPassword">Password</label>
+          <input type="password" id="authPassword" required minlength="6" placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <button type="submit" id="authSubmitBtn" class="btn-primary" style="width:100%; padding:11px;">Sign In</button>
+      </form>
+    </section>
+
+    <section id="paywallSection" class="card paywall-card hidden">
+      <div style="font-size:0.8rem; color:var(--amber); font-weight:700; text-transform:uppercase; letter-spacing:0.6px;">Subscription Required</div>
+      <div class="price-tag">$200 USD / Year Customer Licence Required</div>
+      <p style="font-size:0.86rem; color:var(--muted); line-height:1.5; margin-bottom:14px;">
+        Your account (<strong id="paywallEmail" style="color:var(--text);"></strong>) does not currently have an active annual licence. Contact the platform owner to activate your 1-year access.
+      </p>
+      <button id="refreshLicenceBtn" class="btn-primary" style="width:100%; padding:11px;" onclick="refreshLicenceStatus()">Refresh Licence Status</button>
+    </section>
+
+    <section id="adminSection" class="card hidden">
+      <div class="card-title">
+        <span>Owner Admin Panel</span>
+        <button onclick="loadAdminProfiles()">Refresh List</button>
+      </div>
+      <div class="admin-stats">
+        <div class="stat-box">
+          <span>Total Users</span>
+          <strong id="adminTotalUsers">0</strong>
+        </div>
+        <div class="stat-box">
+          <span>Active ($200/yr)</span>
+          <strong id="adminActiveUsers" style="color:var(--green);">0</strong>
+        </div>
+        <div class="stat-box">
+          <span>Est. Annual Run-Rate</span>
+          <strong id="adminRunRate" style="color:var(--amber);">$0</strong>
+        </div>
+      </div>
+      <div id="adminAlert" class="alert hidden"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Expires</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody">
+            <tr><td colspan="5" style="text-align:center; color:var(--muted);">Loading profiles...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="dashboardSection" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="card">
+        <div class="card-title">
+          <span>Synthetic Index Market</span>
+          <span id="pipInfo" style="font-size:0.72rem; color:var(--muted);">Precision: --</span>
+        </div>
+        <select id="marketSelect" onchange="handleMarketChange()">
+          <option value="1HZ10V">Volatility 10 (1s) Index (1HZ10V)</option>
+          <option value="1HZ15V">Volatility 15 (1s) Index (1HZ15V)</option>
+          <option value="R_25">Volatility 25 Index (R_25)</option>
+          <option value="R_50">Volatility 50 Index (R_50)</option>
+          <option value="R_75">Volatility 75 Index (R_75)</option>
+          <option value="R_100" selected>Volatility 100 Index (R_100)</option>
+        </select>
+
+        <div class="appid-row">
+          <input type="text" id="customAppIdInput" value="35drMWeS43UvbkAG3PmNg" placeholder="Deriv App ID" />
+          <button onclick="saveAndReconnectAppId()">Apply App ID</button>
+        </div>
+
+        <div class="quote-row">
+          <div>
+            <div style="font-size:0.72rem; color:var(--muted); margin-bottom:2px;">LIVE SPOT QUOTE</div>
+            <div class="quote-price" id="liveQuoteDisplay">--.--<span class="last-digit-highlight">-</span></div>
+          </div>
+          <div class="tick-counter">
+            <span>Ticks Received</span>
+            <strong id="ticksCountDisplay">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Digit Probability Estimator</span>
+          <span id="minTicksHint" style="font-size:0.7rem; color:var(--amber);">Need 10+ ticks</span>
+        </div>
+        <button id="predictBtn" class="btn-primary predict-btn" disabled onclick="runPrediction()">PREDICT NEXT DIGIT</button>
+
+        <div id="predictionResultBox" class="prediction-result hidden">
+          <div class="pred-digit-badge" id="predTopDigit">-</div>
+          <div class="pred-metrics">
+            <div>
+              <span>Historical Freq</span>
+              <strong id="predHistFreq">--%</strong>
+            </div>
+            <div>
+              <span>Model Est. Prob</span>
+              <strong id="predModelProb" style="color:var(--amber);">--%</strong>
+            </div>
+            <div style="grid-column: 1 / -1;">
+              <span>Standard Error Uncertainty</span>
+              <strong id="predStdErr">± --%</strong>
+            </div>
+          </div>
+          <div id="pendingEvalBanner" class="pending-banner hidden">Waiting for next live tick to evaluate...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Live Evaluation Log</span>
+          <button onclick="resetEvaluationLog()" style="padding:3px 8px; font-size:0.7rem;">Reset Log</button>
+        </div>
+        <div class="eval-summary">
+          <div class="stat-box">
+            <span>Evaluated</span>
+            <strong id="evalTotal">0</strong>
+          </div>
+          <div class="stat-box">
+            <span>Exact Matches</span>
+            <strong id="evalMatches" style="color:var(--green);">0</strong>
+          </div>
+          <div class="stat-box">
+            <span>Actual Hit Rate</span>
+            <strong id="evalHitRate" style="color:var(--amber);">0.0%</strong>
+          </div>
+        </div>
+        <div class="eval-log" id="evalLogList">
+          <div style="text-align:center; font-size:0.76rem; color:var(--muted); padding:10px;">
+            Tap "PREDICT NEXT DIGIT" to log and evaluate live tick outcomes.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>0–9 Digit Distribution (Window: <span id="windowSizeLabel">0</span>)</span>
+          <span style="font-size:0.7rem;"><span style="color:var(--green);">■ Hot</span> &nbsp; <span style="color:var(--red);">■ Cold</span></span>
+        </div>
+        <div class="freq-grid" id="freqGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Recent Last Digits (Newest First)</span>
+        </div>
+        <div class="digit-tape" id="digitTape"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Statistical market analytics only. Synthetic indices are unpredictable; past digit frequencies do not guarantee future results.
+  </footer>
+
+  <script>
+    const SUPABASE_URL = "https://kclbrolurndaaacrxjwy.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_cus_TAMjbQObk8FngiGbNg_Vo11jqbS";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let currentUser = null;
+    let currentProfile = null;
+    let authMode = "login";
+    let adminVisible = false;
+
+    function switchAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("tabLogin").classList.toggle("active", mode === "login");
+      document.getElementById("tabRegister").classList.toggle("active", mode === "register");
+      document.getElementById("authSubmitBtn").textContent = mode === "login" ? "Sign In" : "Create Account";
+      hideAuthAlert();
+    }
+
+    function showAuthAlert(msg, isError = true) {
+      const el = document.getElementById("authAlert");
+      el.textContent = msg;
+      el.className = `alert ${isError ? "alert-error" : "alert-success"}`;
+      el.classList.remove("hidden");
+    }
+
+    function hideAuthAlert() {
+      document.getElementById("authAlert").classList.add("hidden");
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      hideAuthAlert();
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const btn = document.getElementById("authSubmitBtn");
+      btn.disabled = true;
+
+      try {
+        if (authMode === "login") {
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          await evaluateUserAccess(data.user);
+        } else {
+          const { data, error } = await sb.auth.signUp({ email, password });
+          if (error) throw error;
+          if (data.session) {
+            await evaluateUserAccess(data.user);
+          } else {
+            showAuthAlert("Registration successful! Please check your email or sign in now.", false);
+            switchAuthMode("login");
+          }
+        }
+      } catch (err) {
+        showAuthAlert(err.message || "Authentication failed.");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function handleLogout() {
+      disconnectDeriv();
+      await sb.auth.signOut();
+      currentUser = null;
+      currentProfile = null;
+      adminVisible = false;
+      renderAppState("auth");
+    }
+
+    async function evaluateUserAccess(user) {
+      if (!user) {
+        renderAppState("auth");
+        return;
+      }
+      currentUser = user;
+
+      const { data: profile, error } = await sb
+        .from("profiles")
+        .select("*")
+        .eq("id", user.id)
+        .single();
+
+      if (error || !profile) {
+        currentProfile = { id: user.id, email: user.email, role: "user", license_status: "inactive", license_expires_at: null };
+      } else {
+        currentProfile = profile;
+      }
+
+      if (currentProfile.role === "owner") {
+        renderAppState("dashboard", true);
+        return;
+      }
+
+      const isActiveStatus = currentProfile.license_status === "active";
+      const notExpired = !currentProfile.license_expires_at || new Date(currentProfile.license_expires_at) > new Date();
+
+      if (isActiveStatus && notExpired) {
+        renderAppState("dashboard", false);
+      } else {
+        renderAppState("paywall", false);
+      }
+    }
+
+    async function refreshLicenceStatus() {
+      const btn = document.getElementById("refreshLicenceBtn");
+      btn.disabled = true;
+      btn.textContent = "Checking...";
+      if (currentUser) {
+        await evaluateUserAccess(currentUser);
+      }
+      btn.disabled = false;
+      btn.textContent = "Refresh Licence Status";
+    }
+
+    function renderAppState(view, isOwner = false) {
+      const authSec = document.getElementById("authSection");
+      const paywallSec = document.getElementById("paywallSection");
+      const dashSec = document.getElementById("dashboardSection");
+      const adminSec = document.getElementById("adminSection");
+
+      const wsPill = document.getElementById("wsStatusPill");
+      const connBtn = document.getElementById("manualConnectBtn");
+      const adminBtn = document.getElementById("adminToggleBtn");
+      const logoutBtn = document.getElementById("logoutBtn");
+
+      authSec.classList.add("hidden");
+      paywallSec.classList.add("hidden");
+      dashSec.classList.add("hidden");
+      adminSec.classList.add("hidden");
+
+      wsPill.classList.add("hidden");
+      connBtn.classList.add("hidden");
+      adminBtn.classList.add("hidden");
+      logoutBtn.classList.add("hidden");
+
+      if (view === "auth") {
+        authSec.classList.remove("hidden");
+      } else if (view === "paywall") {
+        document.getElementById("paywallEmail").textContent = currentUser?.email || "";
+        paywallSec.classList.remove("hidden");
+        logoutBtn.classList.remove("hidden");
+      } else if (view === "dashboard") {
+        dashSec.classList.remove("hidden");
+        wsPill.classList.remove("hidden");
+        connBtn.classList.remove("hidden");
+        logoutBtn.classList.remove("hidden");
+        if (isOwner) {
+          adminBtn.classList.remove("hidden");
+        }
+        if (!ws || ws.readyState !== WebSocket.OPEN) {
+          connectDeriv(true);
+        }
+      }
+    }
+
+    function toggleAdminPanel() {
+      adminVisible = !adminVisible;
+      const adminSec = document.getElementById("adminSection");
+      const btn = document.getElementById("adminToggleBtn");
+      if (adminVisible) {
+        adminSec.classList.remove("hidden");
+        btn.textContent = "Close Admin";
+        loadAdminProfiles();
+      } else {
+        adminSec.classList.add("hidden");
+        btn.textContent = "Admin Panel";
+      }
+    }
+
+    async function loadAdminProfiles() {
+      const tbody = document.getElementById("adminTableBody");
+      const alertEl = document.getElementById("adminAlert");
+      alertEl.classList.add("hidden");
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Loading profiles...</td></tr>`;
+
+      const { data, error } = await sb
+        .from("profiles")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        alertEl.textContent = "Error loading profiles: " + error.message;
+        alertEl.className = "alert alert-error";
+        alertEl.classList.remove("hidden");
+        return;
+      }
+
+      const rows = data || [];
+      const activeCount = rows.filter(r => r.license_status === "active" && (!r.license_expires_at || new Date(r.license_expires_at) > new Date())).length;
+
+      document.getElementById("adminTotalUsers").textContent = rows.length;
+      document.getElementById("adminActiveUsers").textContent = activeCount;
+      document.getElementById("adminRunRate").textContent = "$" + (activeCount * 200).toLocaleString();
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">No users found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(u => {
+        const expText = u.license_expires_at ? new Date(u.license_expires_at).toLocaleDateString() : "—";
+        const isAct = u.license_status === "active";
+        return `
+          <tr>
+            <td>${escapeHtml(u.email || u.id)}</td>
+            <td>${escapeHtml(u.role || "user")}</td>
+            <td style="color:${isAct ? 'var(--green)' : 'var(--red)'}; font-weight:700;">${escapeHtml(u.license_status || "inactive")}</td>
+            <td>${expText}</td>
+            <td style="display:flex; gap:6px;">
+              <button class="btn-green" onclick="updateUserLicence('${u.id}', true)">Activate $200/Yr</button>
+              <button class="btn-red" onclick="updateUserLicence('${u.id}', false)">Revoke</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function updateUserLicence(userId, activate) {
+      const nextYear = new Date();
+      nextYear.setFullYear(nextYear.getFullYear() + 1);
+
+      const updates = activate
+        ? { license_status: "active", license_expires_at: nextYear.toISOString() }
+        : { license_status: "inactive", license_expires_at: null };
+
+      const { error } = await sb
+        .from("profiles")
+        .update(updates)
+        .eq("id", userId);
+
+      if (error) {
+        const alertEl = document.getElementById("adminAlert");
+        alertEl.textContent = "Update failed: " + error.message;
+        alertEl.className = "alert alert-error";
+        alertEl.classList.remove("hidden");
+        return;
+      }
+      await loadAdminProfiles();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[s]));
+    }
+
+    const DEFAULT_APP_ID = "35drMWeS43UvbkAG3PmNg";
+    let derivAppId = localStorage.getItem("matchpulse_deriv_app_id") || DEFAULT_APP_ID;
+    document.getElementById("customAppIdInput").value = derivAppId;
+
+    function getWsEndpoints() {
+      const val = document.getElementById("customAppIdInput").value.trim() || DEFAULT_APP_ID;
+      const enc = encodeURIComponent(val);
+      return [
+        `wss://ws.derivws.com/websockets/v3?app_id=${enc}`,
+        `wss://ws.binaryws.com/websockets/v3?app_id=${enc}`,
+        `wss://blue.derivws.com/websockets/v3?app_id=${enc}`,
+        `wss://green.derivws.com/websockets/v3?app_id=${enc}`,
+        `wss://red.derivws.com/websockets/v3?app_id=${enc}`,
+        `wss://api.derivws.com/trading/v1/options/ws/public`
+      ];
+    }
+
+    function saveAndReconnectAppId() {
+      const val = document.getElementById("customAppIdInput").value.trim() || DEFAULT_APP_ID;
+      derivAppId = val;
+      localStorage.setItem("matchpulse_deriv_app_id", val);
+      connectDeriv(true);
+    }
+
+    let endpointIdx = 0;
+    let ws = null;
+    let connectTimeoutTimer = null;
+    let pingIntervalTimer = null;
+    let retryTimeoutTimer = null;
+    let manualDisconnect = false;
+    let connectionOpened = false;
+
+    let currentSymbol = "R_100";
+    let pipSize = 2;
+    let ticksHistory = [];
+    let totalTicksReceived = 0;
+
+    function setWsStatus(text, stateClass) {
+      const pill = document.getElementById("wsStatusPill");
+      pill.textContent = text;
+      pill.className = `status-pill ${stateClass}`;
+    }
+
+    function disconnectDeriv() {
+      manualDisconnect = true;
+      clearTimeout(connectTimeoutTimer);
+      clearInterval(pingIntervalTimer);
+      clearTimeout(retryTimeoutTimer);
+      if (ws) {
+        ws.onopen = null;
+        ws.onmessage = null;
+        ws.onerror = null;
+        ws.onclose = null;
+        try { ws.close(); } catch (_) {}
+        ws = null;
+      }
+    }
+
+    function connectDeriv(resetIndex = false) {
+      disconnectDeriv();
+      manualDisconnect = false;
+      connectionOpened = false;
+      const endpoints = getWsEndpoints();
+      if (resetIndex) endpointIdx = 0;
+
+      const attemptNum = (endpointIdx % endpoints.length) + 1;
+      const url = endpoints[endpointIdx % endpoints.length];
+      setWsStatus(`Trying #${attemptNum}...`, "trying");
+
+      try {
+        ws = new WebSocket(url);
+      } catch (err) {
+        setWsStatus(`Error: ${err.message}`, "error");
+        scheduleFailover();
+        return;
+      }
+
+      connectTimeoutTimer = setTimeout(() => {
+        if (ws && ws.readyState !== WebSocket.OPEN) {
+          setWsStatus(`Timeout (#${attemptNum})`, "error");
+          try { ws.close(); } catch (_) {}
+        }
+      }, 6000);
+
+      ws.onopen = () => {
+        connectionOpened = true;
+        clearTimeout(connectTimeoutTimer);
+        setWsStatus("Live Feed", "live");
+        startKeepAlivePing();
+        setTimeout(() => {
+          subscribeTicks(currentSymbol);
+        }, 120);
+      };
+
+      ws.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          handleDerivMessage(data);
+        } catch (_) {}
+      };
+
+      ws.onerror = () => {
+        clearTimeout(connectTimeoutTimer);
+        if (!connectionOpened) {
+          setWsStatus(`Blocked / 1006 (#${attemptNum})`, "error");
+        }
+      };
+
+      ws.onclose = (ev) => {
+        clearTimeout(connectTimeoutTimer);
+        clearInterval(pingIntervalTimer);
+        if (manualDisconnect) return;
+        const reason = ev.reason ? ` (${ev.reason})` : "";
+        setWsStatus(`Closed ${ev.code}${reason}`, "error");
+        scheduleFailover();
+      };
+    }
+
+    function scheduleFailover() {
+      if (manualDisconnect) return;
+      const endpoints = getWsEndpoints();
+      endpointIdx = (endpointIdx + 1) % endpoints.length;
+      clearTimeout(retryTimeoutTimer);
+      retryTimeoutTimer = setTimeout(() => {
+        connectDeriv(false);
+      }, 1500);
+    }
+
+    function startKeepAlivePing() {
+      clearInterval(pingIntervalTimer);
+      pingIntervalTimer = setInterval(() => {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ ping: 1 }));
+        }
+      }, 15000);
+    }
+
+    function subscribeTicks(symbol) {
+      if (!ws || ws.readyState !== WebSocket.OPEN) return;
+      ticksHistory = [];
+      totalTicksReceived = 0;
+      pendingPrediction = null;
+      document.getElementById("pendingEvalBanner").classList.add("hidden");
+      updateAnalyticsUI();
+
+      ws.send(JSON.stringify({
+        ticks_history: symbol,
+        adjust_start_time: 1,
+        count: 100,
+        end: "latest",
+        style: "ticks",
+        subscribe: 1
+      }));
+    }
+
+    function handleMarketChange() {
+      currentSymbol = document.getElementById("marketSelect").value;
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ forget_all: "ticks" }));
+        setTimeout(() => subscribeTicks(currentSymbol), 100);
+      } else {
+        connectDeriv(true);
+      }
+    }
+
+    function extractTickData(quoteNum, detectedPipSize) {
+      const formatted = Number(quoteNum).toFixed(detectedPipSize);
+      const lastDigit = parseInt(formatted.charAt(formatted.length - 1), 10);
+      return { quoteStr: formatted, lastDigit };
+    }
+
+    function handleDerivMessage(data) {
+      if (data.error) {
+        setWsStatus(`API: ${data.error.code || data.error.message}`, "error");
+        return;
+      }
+
+      if (data.msg_type === "history" && data.history && Array.isArray(data.history.prices)) {
+        if (typeof data.pip_size === "number") {
+          pipSize = data.pip_size;
+        } else {
+          let maxDec = 2;
+          data.history.prices.forEach(p => {
+            const parts = String(p).split(".");
+            if (parts[1] && parts[1].length > maxDec) maxDec = parts[1].length;
+          });
+          pipSize = maxDec;
+        }
+        document.getElementById("pipInfo").textContent = `Precision: ${pipSize} dp`;
+
+        ticksHistory = data.history.prices.map(p => extractTickData(p, pipSize));
+        if (ticksHistory.length > 100) {
+          ticksHistory = ticksHistory.slice(-100);
+        }
+        totalTicksReceived = ticksHistory.length;
+        updateAnalyticsUI();
+      } else if (data.msg_type === "tick" && data.tick) {
+        if (typeof data.tick.pip_size === "number") {
+          pipSize = data.tick.pip_size;
+          document.getElementById("pipInfo").textContent = `Precision: ${pipSize} dp`;
+        }
+        const tickObj = extractTickData(data.tick.quote, pipSize);
+        ticksHistory.push(tickObj);
+        if (ticksHistory.length > 100) {
+          ticksHistory.shift();
+        }
+        totalTicksReceived += 1;
+
+        evaluatePendingPrediction(tickObj);
+        updateAnalyticsUI();
+      }
+    }
+
+    let pendingPrediction = null;
+    let evalLog = [];
+
+    function runPrediction() {
+      const N = ticksHistory.length;
+      if (N < 10) return;
+
+      const histCounts = Array(10).fill(0);
+      ticksHistory.forEach(t => histCounts[t.lastDigit]++);
+
+      const recentSlice = ticksHistory.slice(-25);
+      const R = recentSlice.length;
+      const recentCounts = Array(10).fill(0);
+      recentSlice.forEach(t => recentCounts[t.lastDigit]++);
+
+      let bestDigit = 0;
+      let bestBlendedProb = -1;
+      let bestHistProb = 0;
+
+      for (let d = 0; d <= 9; d++) {
+        const laplaceHist = (histCounts[d] + 1) / (N + 10);
+        const recentFreq = recentCounts[d] / R;
+        const blended = 0.65 * laplaceHist + 0.35 * recentFreq;
+
+        if (blended > bestBlendedProb) {
+          bestBlendedProb = blended;
+          bestDigit = d;
+          bestHistProb = histCounts[d] / N;
+        }
+      }
+
+      const stdErr = Math.sqrt((bestBlendedProb * (1 - bestBlendedProb)) / N);
+
+      document.getElementById("predTopDigit").textContent = bestDigit;
+      document.getElementById("predHistFreq").textContent = (bestHistProb * 100).toFixed(1) + "%";
+      document.getElementById("predModelProb").textContent = (bestBlendedProb * 100).toFixed(1) + "%";
+      document.getElementById("predStdErr").textContent = "± " + (stdErr * 100).toFixed(2) + "%";
+
+      document.getElementById("predictionResultBox").classList.remove("hidden");
+      const banner = document.getElementById("pendingEvalBanner");
+      banner.textContent = `Armed for next live tick (Estimated: ${bestDigit})...`;
+      banner.classList.remove("hidden");
+
+      pendingPrediction = {
+        symbol: currentSymbol,
+        predicted: bestDigit,
+        probPct: (bestBlendedProb * 100).toFixed(1)
+      };
+    }
+
+    function evaluatePendingPrediction(tickObj) {
+      if (!pendingPrediction || pendingPrediction.symbol !== currentSymbol) return;
+
+      const isMatch = tickObj.lastDigit === pendingPrediction.predicted;
+      evalLog.unshift({
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+        symbol: pendingPrediction.symbol,
+        predicted: pendingPrediction.predicted,
+        actual: tickObj.lastDigit,
+        quote: tickObj.quoteStr,
+        isMatch
+      });
+
+      pendingPrediction = null;
+      const banner = document.getElementById("pendingEvalBanner");
+      banner.textContent = isMatch
+        ? `Result: MATCH! Next tick landed on ${tickObj.lastDigit}.`
+        : `Result: MISS. Next tick landed on ${tickObj.lastDigit}.`;
+      renderEvaluationLog();
+    }
+
+    function resetEvaluationLog() {
+      evalLog = [];
+      pendingPrediction = null;
+      document.getElementById("pendingEvalBanner").classList.add("hidden");
+      renderEvaluationLog();
+    }
+
+    function renderEvaluationLog() {
+      const total = evalLog.length;
+      const matches = evalLog.filter(item => item.isMatch).length;
+      const hitRate = total > 0 ? ((matches / total) * 100).toFixed(1) : "0.0";
+
+      document.getElementById("evalTotal").textContent = total;
+      document.getElementById("evalMatches").textContent = matches;
+      document.getElementById("evalHitRate").textContent = hitRate + "%";
+
+      const listEl = document.getElementById("evalLogList");
+      if (!total) {
+        listEl.innerHTML = `<div style="text-align:center; font-size:0.76rem; color:var(--muted); padding:10px;">Tap "PREDICT NEXT DIGIT" to log and evaluate live tick outcomes.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = evalLog.map(item => `
+        <div class="log-item">
+          <div>
+            <strong>Est: ${item.predicted}</strong> vs <strong>Actual: ${item.actual}</strong>
+            <span style="color:var(--muted); font-size:0.7rem; margin-left:6px;">(${item.quote} • ${item.time})</span>
+          </div>
+          <span class="${item.isMatch ? 'badge-match' : 'badge-miss'}">${item.isMatch ? 'MATCH' : 'MISS'}</span>
+        </div>
+      `).join("");
+    }
+
+    function updateAnalyticsUI() {
+      const N = ticksHistory.length;
+      document.getElementById("ticksCountDisplay").textContent = totalTicksReceived;
+      document.getElementById("windowSizeLabel").textContent = N;
+
+      const predictBtn = document.getElementById("predictBtn");
+      const minHint = document.getElementById("minTicksHint");
+      if (N >= 10) {
+        predictBtn.disabled = false;
+        minHint.textContent = "Model Ready";
+        minHint.style.color = "var(--green)";
+      } else {
+        predictBtn.disabled = true;
+        minHint.textContent = `Need ${10 - N} more ticks`;
+        minHint.style.color = "var(--amber)";
+      }
+
+      const quoteEl = document.getElementById("liveQuoteDisplay");
+      if (N > 0) {
+        const latest = ticksHistory[N - 1].quoteStr;
+        const prefix = latest.slice(0, -1);
+        const lastChar = latest.slice(-1);
+        quoteEl.innerHTML = `${prefix}<span class="last-digit-highlight">${lastChar}</span>`;
+      } else {
+        quoteEl.innerHTML = `--.--<span class="last-digit-highlight">-</span>`;
+      }
+
+      const counts = Array(10).fill(0);
+      ticksHistory.forEach(t => counts[t.lastDigit]++);
+      const pcts = counts.map(c => (N > 0 ? (c / N) * 100 : 0));
+
+      const maxPct = Math.max(...pcts);
+      const minPct = Math.min(...pcts);
+
+      const gridEl = document.getElementById("freqGrid");
+      gridEl.innerHTML = pcts.map((pct, digit) => {
+        let cls = "freq-cell";
+        if (N > 0 && maxPct > minPct) {
+          if (pct === maxPct) cls += " hot";
+          else if (pct === minPct) cls += " cold";
+        }
+        const barWidth = Math.min(100, pct * 4);
+        return `
+          <div class="${cls}">
+            <div class="freq-digit">${digit}</div>
+            <div class="freq-pct">${pct.toFixed(1)}%</div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${barWidth}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const tapeEl = document.getElementById("digitTape");
+      const newestFirst = [...ticksHistory].reverse().slice(0, 30);
+      tapeEl.innerHTML = newestFirst.map(t => `<div class="tape-chip">${t.lastDigit}</div>`).join("");
+    }
+
+    (async function initApp() {
+      updateAnalyticsUI();
+      const { data: { session } } = await sb.auth.getSession();
+      if (session?.user) {
+        await evaluateUserAccess(session.user);
+      } else {
+        renderAppState("auth");
+      }
+
+      sb.auth.onAuthStateChange(async (event, session) => {
+        if (event === "SIGNED_OUT") {
+          renderAppState("auth");
+        } else if (event === "SIGNED_IN" && session?.user && !currentUser) {
+          await evaluateUserAccess(session.user);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
